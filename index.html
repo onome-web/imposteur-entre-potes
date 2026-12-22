@@ -1,0 +1,2526 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Imposteur entre potes : tout le monde reçoit le même mot secret, sauf un imposteur. Indices écrits ou vocaux, puis vote pour démasquer qui bluffe." />
+<meta name="theme-color" content="#f2efff" />
+<link rel="icon" href="data:," />
+<title>Imposteur entre potes</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap");
+:root{
+  --ink:#211d33; --paper:#fffdf7; --violet:#7c5cff; --violet-d:#5b3df0;
+  --pink:#ff6b9d; --yellow:#ffc93c; --green:#2fd08c; --blue:#3db9f2;
+  --orange:#ff8a3d; --red:#ff5a5a; --mint:#c9f5e3; --lav:#e6deff;
+  --shadow:6px 6px 0 var(--ink); --shadow-s:4px 4px 0 var(--ink);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); font-family:"Archivo",system-ui,sans-serif;
+  background:#f2efff; min-height:100dvh; overflow-x:hidden;
+  padding-top:calc(env(safe-area-inset-top,0px) + 10px);
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
+}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque","Archivo",sans-serif;line-height:1.02;margin:0}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+::selection{background:var(--yellow)}
+
+/* fond pastel animé */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+  radial-gradient(circle at 15% 10%,#ffe3f0 0,transparent 42%),
+  radial-gradient(circle at 88% 18%,#d8f3ff 0,transparent 45%),
+  radial-gradient(circle at 50% 95%,#e2ffe9 0,transparent 50%),#f2efff}
+.bg::after{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(33,29,51,.10) 1.6px,transparent 1.7px);
+  background-size:26px 26px}
+.blob{position:absolute;border:2.5px solid var(--ink);opacity:.85;animation:floaty 9s ease-in-out infinite}
+.blob.b1{width:110px;height:110px;border-radius:38% 62% 55% 45%;background:var(--yellow);top:6%;left:-34px}
+.blob.b2{width:84px;height:84px;border-radius:50%;background:var(--pink);top:16%;right:-26px;animation-delay:-3s}
+.blob.b3{width:70px;height:70px;border-radius:18px;background:var(--blue);bottom:12%;left:4%;animation-delay:-5s;transform:rotate(14deg)}
+.blob.b4{width:96px;height:96px;border-radius:60% 40% 45% 55%;background:var(--green);bottom:-30px;right:8%;animation-delay:-2s}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-16px) rotate(6deg)}}
+body.light .blob{animation:none}
+body.light .bg::after{display:none}
+
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+
+/* barre du haut : statut + réglages */
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.status{display:inline-flex;align-items:center;gap:8px;background:var(--paper);
+  border:2.5px solid var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.86rem;
+  box-shadow:3px 3px 0 var(--ink)}
+.status .dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:var(--yellow);flex:none}
+.status.on .dot{background:var(--green)}
+.status.off .dot{background:var(--red)}
+.status .pulse{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.35)}}
+.topbar .spacer{flex:1}
+.tgl{display:inline-flex;align-items:center;gap:7px;background:var(--paper);color:var(--ink);
+  border:2.5px solid var(--ink);border-radius:999px;padding:8px 13px;font-weight:800;font-size:.84rem;
+  box-shadow:3px 3px 0 var(--ink);min-height:40px;transition:transform .12s,box-shadow .12s,background .15s}
+.tgl svg{width:18px;height:18px;flex:none}
+.tgl[aria-pressed="false"]{background:#e9e6f5;color:#6d6884;box-shadow:2px 2px 0 var(--ink)}
+.tgl[aria-pressed="false"] svg{opacity:.45}
+.tgl:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* cartes et cases pleine couleur */
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:20px}
+.case{border:2.5px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:20px;transform-style:preserve-3d;will-change:transform}
+body.light .card,body.light .case{box-shadow:3px 3px 0 var(--ink)}
+.c-violet{background:var(--violet);color:#fff}
+.c-pink{background:var(--pink);color:var(--ink)}
+.c-yellow{background:var(--yellow);color:var(--ink)}
+.c-green{background:var(--green);color:var(--ink)}
+.c-blue{background:var(--blue);color:var(--ink)}
+.c-orange{background:var(--orange);color:var(--ink)}
+.c-lav{background:var(--lav)}
+.c-mint{background:var(--mint)}
+
+/* boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  min-height:56px;padding:13px 18px;border:2.5px solid var(--ink);border-radius:16px;
+  background:var(--violet);color:#fff;font-weight:800;font-size:1.05rem;
+  box-shadow:var(--shadow-s);transition:transform .12s,box-shadow .12s,filter .15s;text-decoration:none}
+.btn svg{width:22px;height:22px;flex:none}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.btn:disabled:active{transform:none;box-shadow:var(--shadow-s)}
+.btn.yellow{background:var(--yellow);color:var(--ink)}
+.btn.green{background:var(--green);color:var(--ink)}
+.btn.pink{background:var(--pink);color:var(--ink)}
+.btn.white{background:var(--paper);color:var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.small{min-height:46px;font-size:.95rem;padding:10px 14px;border-radius:14px}
+.btn.auto{width:auto}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap}
+.btnrow .btn{flex:1;min-width:150px}
+
+label.flabel{display:block;font-weight:800;font-size:.92rem;margin:0 0 8px}
+.field{width:100%;min-height:56px;border:2.5px solid var(--ink);border-radius:16px;
+  background:#fff;padding:12px 16px;font-size:1.08rem;font-weight:700;color:var(--ink);
+  box-shadow:inset 3px 3px 0 rgba(33,29,51,.08);outline:none}
+.field:focus{border-color:var(--violet-d);box-shadow:0 0 0 3px var(--lav)}
+.field.code{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:1.4rem;
+  font-family:"Bricolage Grotesque",sans-serif}
+.hint{font-size:.9rem;font-weight:600;opacity:.82;line-height:1.45}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
+.pop-in{animation:popIn .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes popIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
+body.light .pop-in{animation:none}
+.screen{display:none}
+.screen.active{display:block}
+
+/* accueil */
+.hero{display:flex;gap:18px;align-items:center;margin-bottom:18px;overflow:hidden;position:relative}
+.hero h1{font-size:clamp(2rem,6.5vw,3.4rem);font-weight:800}
+.hero p{margin:10px 0 0;font-size:1.05rem;font-weight:600;line-height:1.45;max-width:34ch}
+.hero .mask{flex:none;width:clamp(96px,24vw,150px);animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px) rotate(-3deg)}}
+body.light .hero .mask{animation:none}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.home-grid .wide{grid-column:1/-1}
+.case h2{font-size:1.45rem;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.case h2 svg{width:28px;height:28px;flex:none}
+.case .hint{margin:0 0 14px}
+.case .field{margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.step{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--shadow-s);padding:16px}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+  border:2.5px solid var(--ink);font-family:"Bricolage Grotesque";font-weight:800;font-size:1.05rem;margin-bottom:9px}
+.step h3{font-size:1.08rem;margin-bottom:5px}
+.step p{margin:0;font-size:.92rem;font-weight:600;line-height:1.45;opacity:.88}
+
+/* salon */
+.code-big{font-family:"Bricolage Grotesque";font-weight:800;letter-spacing:.28em;
+  font-size:clamp(2.4rem,11vw,4rem);text-align:center;line-height:1.1;margin:6px 0 4px}
+.players{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.prow{display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid var(--ink);
+  border-radius:16px;padding:10px 14px;box-shadow:3px 3px 0 var(--ink);font-weight:800}
+.prow .ava{width:42px;height:42px;border-radius:50%;border:2.5px solid var(--ink);flex:none;
+  display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";
+  font-weight:800;font-size:1.15rem;color:var(--ink)}
+.prow .pname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .tag{font-size:.76rem;font-weight:800;border:2px solid var(--ink);border-radius:999px;
+  padding:3px 10px;background:var(--lav);flex:none}
+.prow .tag.ready{background:var(--green)}
+.prow .tag.wait{background:#eeeaf8;color:#6d6884}
+.prow .tag.host{background:var(--yellow)}
+.prow .tag.off{background:#ffd9d9;color:#8c2b2b}
+.prow.dim{opacity:.55}
+.prow .kick{flex:none;width:38px;height:38px;border-radius:12px;border:2.5px solid var(--ink);
+  background:#ffd9d9;display:flex;align-items:center;justify-content:center}
+.prow .kick svg{width:18px;height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:2.5px solid var(--ink);background:#fff;border-radius:999px;padding:10px 16px;
+  font-weight:800;font-size:.95rem;min-height:46px;box-shadow:3px 3px 0 var(--ink);
+  transition:transform .12s,background .15s;display:inline-flex;align-items:center;gap:8px}
+.chip svg{width:19px;height:19px}
+.chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.chip.sel{background:var(--ink);color:#fff}
+.chip:disabled{opacity:.55;cursor:default}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode-card{text-align:left;border:2.5px solid var(--ink);border-radius:18px;padding:16px;
+  box-shadow:var(--shadow-s);background:#fff;color:var(--ink);transition:transform .12s}
+.mode-card svg{width:34px;height:34px;margin-bottom:8px}
+.mode-card h3{font-size:1.2rem;margin-bottom:5px}
+.mode-card p{margin:0;font-size:.9rem;font-weight:600;line-height:1.4;opacity:.88}
+.mode-card.sel{background:var(--yellow);transform:rotate(-1deg) scale(1.02)}
+.mode-card:disabled{cursor:default}
+.sect-title{font-size:1.25rem;font-weight:800;margin:20px 0 10px;display:flex;align-items:center;gap:9px}
+.sect-title svg{width:24px;height:24px}
+.sect-title:first-child{margin-top:0}
+
+/* partie */
+.game-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--paper);border:2.5px solid var(--ink);
+  border-radius:999px;padding:7px 14px;font-weight:800;font-size:.88rem;box-shadow:3px 3px 0 var(--ink)}
+.pill svg{width:17px;height:17px}
+.strip{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.pchip{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--ink);
+  border-radius:999px;padding:5px 13px 5px 6px;font-weight:800;font-size:.92rem;box-shadow:3px 3px 0 var(--ink)}
+.pchip .ava{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";font-weight:800}
+.pchip .score{background:var(--lav);border:2px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:.82rem}
+.pchip.turn{background:var(--yellow);animation:turnGlow 1s ease-in-out infinite}
+@keyframes turnGlow{50%{transform:translateY(-3px) rotate(-1deg)}}
+body.light .pchip.turn{animation:none}
+.pchip.done{opacity:.75}
+.pchip.off{opacity:.45}
+.pchip .mini{font-size:.78rem;font-weight:800}
+.panel-title{font-size:clamp(1.5rem,5.5vw,2.1rem);font-weight:800;margin-bottom:8px}
+.panel-sub{font-weight:600;line-height:1.5;margin:0 0 16px;font-size:1rem}
+
+/* carte secrète */
+.secret{perspective:900px;margin:6px auto 18px;max-width:420px}
+.secret-inner{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.4,1)}
+.secret.flipped .secret-inner{transform:rotateY(180deg)}
+body.light .secret-inner{transition:none}
+.secret-face{border:3px solid var(--ink);border-radius:24px;box-shadow:var(--shadow);
+  padding:30px 22px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.secret-back{background:var(--violet);color:#fff;cursor:pointer}
+.secret-back svg{width:74px;height:74px}
+.secret-front{position:absolute;inset:0;transform:rotateY(180deg);background:var(--yellow)}
+.secret-front.imp{background:var(--red);color:#fff}
+.secret .word{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(1.9rem,8vw,2.7rem);line-height:1.05;overflow-wrap:anywhere}
+.secret .role{font-weight:800;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase}
+.secret .theme-tag{font-weight:800;background:rgba(255,255,255,.55);border:2px solid var(--ink);
+  color:var(--ink);border-radius:999px;padding:4px 14px;font-size:.9rem}
+
+/* indices */
+.clues{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.clue{display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid var(--ink);
+  border-radius:16px;padding:11px 14px;box-shadow:3px 3px 0 var(--ink)}
+.clue .ava{width:40px;height:40px;border-radius:50%;border:2.5px solid var(--ink);flex:none;
+  display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";font-weight:800}
+.clue .who{font-weight:800;font-size:.85rem;opacity:.75}
+.clue .what{font-weight:800;font-size:1.12rem;overflow-wrap:anywhere}
+.clue .play{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;
+  border:2.5px solid var(--ink);background:var(--green);border-radius:999px;padding:9px 16px;
+  font-weight:800;min-height:46px;box-shadow:3px 3px 0 var(--ink)}
+.clue .play svg{width:18px;height:18px}
+.clue .play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.clue .play:disabled{background:#eeeaf8;color:#6d6884}
+.clue.new{animation:clueNew .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes clueNew{from{transform:scale(.9) rotate(-2deg);background:var(--mint)}}
+body.light .clue.new{animation:none}
+.tour-label{font-weight:800;font-size:.88rem;opacity:.7;margin:14px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+
+/* micro */
+.mic-zone{text-align:center;padding:8px 0 2px}
+.mic-btn{width:118px;height:118px;border-radius:50%;border:3px solid var(--ink);
+  background:var(--red);color:#fff;box-shadow:0 7px 0 var(--ink);display:inline-flex;
+  align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;
+  transition:transform .1s,box-shadow .1s,background .15s}
+.mic-btn svg{width:52px;height:52px;pointer-events:none}
+.mic-btn.rec{background:#d92b2b;transform:scale(1.07);box-shadow:0 3px 0 var(--ink),0 0 0 10px rgba(255,90,90,.35);
+  animation:recPulse .8s ease-in-out infinite}
+@keyframes recPulse{50%{box-shadow:0 3px 0 var(--ink),0 0 0 18px rgba(255,90,90,.18)}}
+body.light .mic-btn.rec{animation:none}
+.mic-hint{font-weight:800;margin:14px 0 4px;font-size:1.05rem}
+.rec-bar{height:14px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;
+  overflow:hidden;max-width:340px;margin:10px auto 0}
+.rec-bar i{display:block;height:100%;width:0;background:var(--red);border-radius:999px}
+.level-bar{height:14px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.level-bar i{display:block;height:100%;width:0;background:var(--green);transition:width .06s linear}
+.speaking{display:flex;align-items:center;gap:12px;background:var(--mint);border:2.5px solid var(--ink);
+  border-radius:16px;padding:13px 16px;font-weight:800;box-shadow:3px 3px 0 var(--ink);margin-bottom:14px}
+.bars{display:inline-flex;align-items:flex-end;gap:3px;height:24px}
+.bars i{width:5px;background:var(--ink);border-radius:3px;animation:barDance .7s ease-in-out infinite}
+.bars i:nth-child(1){height:40%}.bars i:nth-child(2){height:90%;animation-delay:.12s}
+.bars i:nth-child(3){height:60%;animation-delay:.24s}.bars i:nth-child(4){height:100%;animation-delay:.36s}
+.bars i:nth-child(5){height:50%;animation-delay:.48s}
+@keyframes barDance{50%{transform:scaleY(.35)}}
+body.light .bars i{animation:none}
+.link-btn{background:none;border:none;font-weight:800;text-decoration:underline;
+  text-underline-offset:3px;padding:12px 8px;min-height:44px;font-size:.98rem;color:var(--violet-d)}
+.notice{border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;font-weight:700;
+  line-height:1.5;margin-bottom:14px;background:#fff3cd;box-shadow:3px 3px 0 var(--ink)}
+.notice.err{background:#ffd9d9}
+.notice.ok{background:var(--mint)}
+
+/* vote */
+.vote-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.vote-card{border:2.5px solid var(--ink);border-radius:18px;background:#fff;padding:18px 12px;
+  box-shadow:var(--shadow-s);font-weight:800;font-size:1.08rem;display:flex;flex-direction:column;
+  align-items:center;gap:9px;transition:transform .12s,background .15s;min-height:118px;color:var(--ink)}
+.vote-card .ava{width:54px;height:54px;border-radius:50%;border:2.5px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";
+  font-weight:800;font-size:1.5rem}
+.vote-card.sel{background:var(--red);color:#fff;transform:rotate(-1.5deg) scale(1.04)}
+.vote-card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* résultat */
+.reveal-hero{text-align:center;padding:28px 18px}
+.reveal-hero .big-ava{width:96px;height:96px;border-radius:50%;border:3px solid var(--ink);
+  margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
+  font-family:"Bricolage Grotesque";font-weight:800;font-size:2.6rem;box-shadow:var(--shadow-s);
+  animation:bob 2.6s ease-in-out infinite}
+body.light .reveal-hero .big-ava{animation:none}
+.reveal-hero h2{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:800}
+.reveal-hero .word-line{font-weight:800;font-size:1.15rem;margin-top:8px}
+.reveal-hero .word-line b{background:var(--yellow);border:2px solid var(--ink);border-radius:10px;padding:2px 12px}
+.vote-line{display:flex;align-items:center;gap:10px;font-weight:700;padding:9px 4px;
+  border-bottom:2px dashed rgba(33,29,51,.25)}
+.vote-line:last-child{border-bottom:none}
+.vote-line .arrow{opacity:.55;font-weight:800}
+.vote-line .pts{margin-left:auto;font-weight:800;background:var(--mint);border:2px solid var(--ink);
+  border-radius:999px;padding:2px 11px;flex:none}
+.vote-line .pts.zero{background:#eeeaf8;color:#6d6884}
+.score-row{display:flex;align-items:center;gap:12px;font-weight:800;padding:10px 4px;
+  border-bottom:2px dashed rgba(33,29,51,.25)}
+.score-row:last-child{border-bottom:none}
+.score-row .rank{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);flex:none;
+  display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";background:#fff}
+.score-row.first .rank{background:var(--yellow)}
+.score-row .total{margin-left:auto;font-family:"Bricolage Grotesque";font-size:1.3rem}
+.crown{width:26px;height:26px;flex:none}
+
+/* divers */
+.toast{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);
+  transform:translate(-50%,140%);z-index:60;background:var(--ink);color:#fff;font-weight:800;
+  border:2.5px solid var(--ink);border-radius:16px;padding:14px 20px;box-shadow:5px 5px 0 rgba(33,29,51,.35);
+  max-width:min(92vw,480px);text-align:center;transition:transform .35s cubic-bezier(.2,1.4,.4,1);line-height:1.4}
+.toast.show{transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:11px;height:16px;border:2px solid rgba(33,29,51,.55);
+  animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+.waiting-dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.host-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.host-controls .btn{flex:1;min-width:160px}
+.leave-row{margin-top:18px;text-align:center}
+.local-names{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.local-names .row{display:flex;gap:10px}
+.local-names .row .field{flex:1}
+.local-names .del{flex:none;width:56px;border:2.5px solid var(--ink);border-radius:16px;
+  background:#ffd9d9;display:flex;align-items:center;justify-content:center;box-shadow:3px 3px 0 var(--ink)}
+.local-names .del svg{width:20px;height:20px}
+.spin{width:44px;height:44px;border:5px solid var(--lav);border-top-color:var(--violet);
+  border-radius:50%;margin:14px auto;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.light .spin{animation-duration:1.6s}
+.center{text-align:center}
+.mt{margin-top:16px}.mb{margin-bottom:16px}
+
+@media (max-width:680px){
+  .home-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .mode-cards{grid-template-columns:1fr}
+  .hero{flex-direction:column;text-align:center}
+  .hero p{margin-left:auto;margin-right:auto}
+  .card,.case{padding:17px}
+  .vote-grid{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .blob,.hero .mask,.pchip.turn,.bars i,.reveal-hero .big-ava{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i></div>
+<div class="wrap">
+  <div class="topbar">
+    <span class="status" id="netStatus"><span class="dot pulse"></span><span id="netText">Connexion…</span></span>
+    <span class="spacer"></span>
+    <button class="tgl" id="tglSound" aria-pressed="true"></button>
+    <button class="tgl" id="tglVibe" aria-pressed="true"></button>
+    <button class="tgl" id="tglLight" aria-pressed="false"></button>
+  </div>
+
+  <!-- ACCUEIL -->
+  <section class="screen active" id="scr-home">
+    <div class="case c-violet hero tilt">
+      <div>
+        <h1>Qui est l'imposteur&nbsp;?</h1>
+        <p>Tout le monde reçoit le même mot secret… sauf un. Donnez vos indices, bluffez, puis votez pour démasquer l'imposteur.</p>
+      </div>
+      <svg class="mask" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M14 34 Q60 12 106 34 Q104 78 82 92 Q60 104 38 92 Q16 78 14 34Z" fill="#fffdf7" stroke="#211d33" stroke-width="4"/>
+        <ellipse cx="40" cy="56" rx="11" ry="7" fill="#211d33" transform="rotate(-14 40 56)"/>
+        <ellipse cx="80" cy="56" rx="11" ry="7" fill="#211d33" transform="rotate(14 80 56)"/>
+        <path d="M42 82 Q60 72 78 82" fill="none" stroke="#211d33" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="60" cy="26" r="6" fill="#ffc93c" stroke="#211d33" stroke-width="3.5"/>
+      </svg>
+    </div>
+
+    <div class="home-grid">
+      <div class="case c-yellow tilt">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Créer un salon</h2>
+        <p class="hint">Tu héberges la partie et tu partages le code à tes potes. Téléphone et PC mélangés, ça marche.</p>
+        <label class="flabel" for="nameInput">Ton prénom</label>
+        <input class="field" id="nameInput" maxlength="14" placeholder="Ex : Léo" autocomplete="off" />
+        <button class="btn" id="btnCreate"></button>
+      </div>
+
+      <div class="case c-blue tilt">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Rejoindre un salon</h2>
+        <p class="hint" id="joinHint">Entre le code que l'hôte t'a donné, puis rejoins la partie.</p>
+        <label class="flabel" for="codeInput">Code du salon</label>
+        <input class="field code" id="codeInput" maxlength="5" placeholder="ABC12" autocomplete="off" autocapitalize="characters" />
+        <button class="btn yellow" id="btnJoin"></button>
+      </div>
+
+      <div class="case c-green wide tilt">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>Même téléphone</h2>
+        <p class="hint">Vous êtes dans la même pièce&nbsp;? Jouez à tour de rôle sur un seul téléphone, sans connexion. On se passe l'appareil pour voir son mot et voter en secret.</p>
+        <button class="btn white" id="btnLocal"></button>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="num" style="background:var(--pink)">1</span><h3>Le mot secret</h3><p>Chacun découvre son rôle en privé. Les innocents voient le mot, l'imposteur voit seulement le thème.</p></div>
+      <div class="step"><span class="num" style="background:var(--yellow)">2</span><h3>Les indices</h3><p>À tour de rôle, un indice écrit ou vocal. Assez clair pour les innocents, assez flou pour ne pas aider l'imposteur.</p></div>
+      <div class="step"><span class="num" style="background:var(--blue)">3</span><h3>Le vote</h3><p>Tout le monde vote en secret. Si l'imposteur est démasqué, il peut encore tenter de deviner le mot pour voler des points.</p></div>
+    </div>
+  </section>
+
+  <!-- PRÉPARATION MÊME TÉLÉPHONE -->
+  <section class="screen" id="scr-local">
+    <div class="card pop-in">
+      <h2 class="panel-title">Même téléphone</h2>
+      <p class="panel-sub">Entre les prénoms des joueurs (3 à 8). Vous vous passerez le téléphone à chaque étape secrète.</p>
+      <div class="local-names" id="localNames"></div>
+      <div class="btnrow mb">
+        <button class="btn white small" id="btnAddPlayer"></button>
+      </div>
+      <h3 class="sect-title" id="localThemeTitle"></h3>
+      <div class="chips" id="localThemes"></div>
+      <h3 class="sect-title" id="localToursTitle"></h3>
+      <div class="chips" id="localTours"></div>
+      <div class="mt"><button class="btn green" id="btnStartLocal"></button></div>
+      <div class="leave-row"><button class="link-btn" data-back>Retour à l'accueil</button></div>
+    </div>
+  </section>
+
+  <!-- SALON D'ATTENTE -->
+  <section class="screen" id="scr-lobby">
+    <div id="lobbyRoot"></div>
+  </section>
+
+  <!-- PARTIE -->
+  <section class="screen" id="scr-game">
+    <div id="gameRoot"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* ================================================================
+   IMPOSTEUR ENTRE POTES
+   Salon en ligne par relais MQTT sur WebSocket sécurisé (même
+   principe que Duel Réflexes) : chaque appareil parle à des relais
+   publics en wss://, donc téléphone et PC se rejoignent sans
+   connexion directe entre eux. L'hôte fait foi pour la partie.
+   Mode vocal : messages vocaux courts en appuyer-pour-parler,
+   encodés en ADPCM (lisible partout, téléphone comme PC) et
+   transmis aux joueurs qui les entendent tout de suite.
+   ================================================================ */
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD")
+  .replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
+  var t=a[i];a[i]=a[j];a[j]=t}return a}
+function randomId(n){var c="abcdefghijklmnopqrstuvwxyz0123456789",s="";
+  for(var i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function randomCode(){var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";
+  for(var i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+
+/* ---------- icônes SVG dessinées ---------- */
+var ICONS={
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.6.2 4.4 1.7 5 4.3"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.2M8.7 13.4l6.6 4.2"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
+  text:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></svg>',
+  sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6.5 9H3v6h3.5L11 19z" fill="currentColor"/><path d="M15 9.5a4 4 0 0 1 0 5M17.8 7a7.5 7.5 0 0 1 0 10"/></svg>',
+  vibe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="3" width="8" height="18" rx="2.5"/><path d="M3.5 8v8M20.5 8v8M6 10v4M18 10v4"/></svg>',
+  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 11 4 20 4c0 9-5 15-13 15"/><path d="M5 19c3-6 7-9.5 11-11.5"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 5M17 5h3a3 3 0 0 1-3.2 5M12 14v3M8.5 20.5h7M12 17l-2 3.5h4z"/></svg>',
+  crown:'<svg class="crown" viewBox="0 0 24 24" fill="#ffc93c" stroke="#211d33" stroke-width="1.8" stroke-linejoin="round"><path d="M3 18h18M4 18L2.5 7l6 4L12 4l3.5 7 6-4L20 18z"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  mask:'<svg viewBox="0 0 120 120"><path d="M14 34 Q60 12 106 34 Q104 78 82 92 Q60 104 38 92 Q16 78 14 34Z" fill="#fffdf7" stroke="#211d33" stroke-width="4"/><ellipse cx="40" cy="56" rx="11" ry="7" fill="#211d33" transform="rotate(-14 40 56)"/><ellipse cx="80" cy="56" rx="11" ry="7" fill="#211d33" transform="rotate(14 80 56)"/><path d="M42 82 Q60 72 78 82" fill="none" stroke="#211d33" stroke-width="4.5" stroke-linecap="round"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>',
+  gamepad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a5 5 0 0 1 5 5c0 2.8-2.2 5-4.6 5-1.5 0-2.6-.8-3.6-1.8H9.7C8.7 17.2 7.6 18 6.1 18 3.7 18 1.5 15.8 1.5 13a5 5 0 0 1 5-5z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16.5" cy="11.5" r="1" fill="currentColor"/><circle cx="19" cy="14" r="1" fill="currentColor"/></svg>',
+  film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>',
+  school:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.5 9 12 14l9.5-5z"/><path d="M6.5 11.5V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.5M21.5 9v5.5"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M6 3v18M18 3c-2 0-3 2.5-3 5.5S16.5 13 18 13v8M18 3v10"/></svg>',
+  sport:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2zM12 2.5V7M20.8 9.5l-5.8-.3M17.5 19.5l-3.6-6.7M6.5 19.5l3.6-6.7M3.2 9.5l5.8-.3"/></svg>',
+  mix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l10 12h4M20 6h-4l-2.5 3M4 18h4l2.5-3"/><path d="M19 3.5L21.5 6 19 8.5M19 15.5l2.5 2.5-2.5 2.5"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></svg>',
+  door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M10 12h11M17.5 8l4 4-4 4"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  question:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9.5 9.3A2.8 2.8 0 1 1 12 12.5V14"/><circle cx="12" cy="17.8" r="1.2" fill="currentColor"/></svg>'
+};
+
+/* ---------- thèmes et mots ---------- */
+var THEMES={
+  jeux:{label:"Jeux vidéo",icon:"gamepad",words:["Minecraft","Fortnite","Roblox","manette","boss final","niveau secret","skin rare","partie classée","casque gaming","clavier","souris de gamer","console","point de sauvegarde","coffre au trésor","potion de vie","épée légendaire","course de voitures","football virtuel","zombie","dragon","portail magique","base secrète","tir de précision","double saut","bouclier","arc et flèches","mine de diamants","tour de défense","mini-jeu","record du monde"]},
+  films:{label:"Films et séries",icon:"film",words:["Harry Potter","super-héros","cinéma","acteur célèbre","bande-annonce","pop-corn géant","vaisseau spatial","maison hantée","détective","pirate","princesse","robot","vampire","loup-garou","voyage dans le temps","île déserte","école de magie","course-poursuite","trésor caché","monstre sous le lit","super-pouvoir","planète inconnue","agent secret","château mystérieux","série policière","film d'horreur","comédie","dessin animé","générique","scène après le générique"]},
+  ecole:{label:"École",icon:"school",words:["récréation","cantine","contrôle surprise","professeur","cartable","cahier de textes","tableau blanc","cour de récré","bibliothèque","gymnase","sortie scolaire","devoirs maison","stylo quatre couleurs","règle","calculatrice","emploi du temps","sonnerie","couloir","salle de classe","dictée","exposé","bulletin","vacances scolaires","fournitures","trousse","compas","carte de cantine","surveillant","club théâtre","photo de classe"]},
+  nourriture:{label:"Nourriture",icon:"food",words:["pizza","sushi","burger","crêpe au chocolat","glace à la fraise","spaghetti","tacos","croissant","gâteau d'anniversaire","frites","fromage qui coule","smoothie","bonbons acidulés","chocolat chaud","sandwich","salade de fruits","pancakes","brochettes","soupe de légumes","tarte aux pommes","milkshake","pop-corn","barbe à papa","raclette","fondue","soupe miso","brownie","citronnade","melon","pain au chocolat"]},
+  sport:{label:"Sport",icon:"sport",words:["football","arbitre","penalty","basket","tennis","natation","skateboard","vélo de course","marathon","boxe","judo","escalade","surf","ski","ping-pong","badminton","rugby","handball","gymnastique","course de relais","saut en longueur","but en or","carton rouge","vestiaire","médaille d'or","coupe du monde","entraîneur","échauffement","dribble","filet de volley"]}
+};
+var PLAYER_COLORS=["#ffc93c","#ff6b9d","#3db9f2","#2fd08c","#ff8a3d","#b79cff","#ff5a5a","#7ee0d2"];
+
+/* ---------- réglages son / vibrations / léger ---------- */
+var setSound=true,setVibe=true,setLight=false;
+if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)setLight=true;
+var actx=null,masterGain=null;
+function audio(){
+  if(!actx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    actx=new AC();
+    var comp=actx.createDynamicsCompressor();
+    masterGain=actx.createGain();masterGain.gain.value=0.9;
+    masterGain.connect(comp);comp.connect(actx.destination);
+  }
+  if(actx.state==="suspended")actx.resume();
+  return actx;
+}
+function tone(freq,dur,type,delay,vol,slideTo){
+  if(!setSound)return;
+  var ctx=audio();if(!ctx)return;
+  var t=ctx.currentTime+(delay||0);
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol||0.35,t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+0.05);
+}
+var SFX={
+  click:function(){tone(660,0.09,"triangle",0,0.3,880)},
+  pop:function(){tone(420,0.14,"sine",0,0.45,940)},
+  send:function(){tone(520,0.12,"triangle",0,0.35,780);tone(1040,0.14,"sine",0.09,0.3)},
+  join:function(){tone(523,0.14,"triangle",0,0.35);tone(784,0.18,"triangle",0.1,0.35)},
+  ready:function(){tone(880,0.12,"sine",0,0.35);tone(1175,0.16,"sine",0.09,0.3)},
+  turn:function(){tone(784,0.16,"triangle",0,0.4);tone(1047,0.22,"triangle",0.13,0.4)},
+  vote:function(){tone(392,0.16,"triangle",0,0.4);tone(587,0.2,"triangle",0.12,0.35)},
+  error:function(){tone(196,0.28,"sawtooth",0,0.22,147)},
+  drum:function(){for(var i=0;i<7;i++)tone(110+i*14,0.1,"sine",i*0.11,0.5,70)},
+  reveal:function(){tone(220,0.5,"sawtooth",0,0.18,440);tone(880,0.4,"triangle",0.32,0.4);tone(1175,0.5,"triangle",0.45,0.35)},
+  win:function(){[523,659,784,1047].forEach(function(f,i){tone(f,0.26,"triangle",i*0.12,0.4)})},
+  lose:function(){[440,370,311,262].forEach(function(f,i){tone(f,0.3,"triangle",i*0.15,0.35)})},
+  recStart:function(){tone(990,0.1,"sine",0,0.4)},
+  recStop:function(){tone(660,0.12,"sine",0,0.4,520)},
+  voiceIn:function(){tone(740,0.12,"sine",0,0.35);tone(988,0.16,"sine",0.1,0.35)}
+};
+function vibe(p){if(setVibe&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+function toast(msg,ms){
+  var t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show")},ms||3200);
+}
+function confetti(){
+  if(setLight)return;
+  var box=$("#confetti");box.innerHTML="";
+  var cols=["#ffc93c","#ff6b9d","#3db9f2","#2fd08c","#ff8a3d","#7c5cff"];
+  for(var i=0;i<70;i++){
+    var p=document.createElement("i");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=cols[i%cols.length];
+    p.style.animationDuration=(2.2+Math.random()*1.8)+"s";
+    p.style.animationDelay=(Math.random()*0.5)+"s";
+    if(Math.random()<0.5)p.style.borderRadius="50%";
+    box.appendChild(p);
+  }
+  setTimeout(function(){box.innerHTML=""},4800);
+}
+
+/* ---------- statut réseau ---------- */
+function isOffline(){return navigator.onLine===false}
+function updateNetStatus(){
+  var el=$("#netStatus"),tx=$("#netText");
+  var open=relayBrokers.filter(function(b){return b.open}).length;
+  el.className="status";
+  if(isOffline()){el.classList.add("off");tx.textContent="Hors ligne — le mode même téléphone marche";}
+  else if(open>0){el.classList.add("on");tx.textContent="En ligne";}
+  else{tx.textContent="Connexion…";}
+  var dot=el.querySelector(".dot");
+  if(dot)dot.classList.toggle("pulse",!isOffline()&&open===0);
+}
+window.addEventListener("online",function(){relayEnsure();updateNetStatus()});
+window.addEventListener("offline",updateNetStatus);
+
+/* ================================================================
+   Relais MQTT 3.1.1 sur WebSocket (mini-client, aucune librairie)
+   Plusieurs relais publics en parallèle, déduplication par
+   identifiant, accusés de réception pour les messages importants.
+   ================================================================ */
+var RELAY_BROKERS=[
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://test.mosquitto.org:8081/mqtt",
+  "wss://mqtt.eclipseprojects.io:443/mqtt"
+];
+var RELAY_BASE="imposteur1/";
+var myId=randomId(14);
+var relayBrokers=[],relayChannels={},relaySeen={},relaySeenCount=0;
+var relayPending={},relayMsgSeq=0;
+var relayEncoder=(typeof TextEncoder!=="undefined")?new TextEncoder():null;
+var relayDecoder=(typeof TextDecoder!=="undefined")?new TextDecoder():null;
+function relayEncodeText(s){
+  if(relayEncoder)return relayEncoder.encode(s);
+  var esc=unescape(encodeURIComponent(s)),out=new Uint8Array(esc.length);
+  for(var i=0;i<esc.length;i++)out[i]=esc.charCodeAt(i);
+  return out;
+}
+function relayDecodeText(bytes){
+  if(relayDecoder)return relayDecoder.decode(bytes);
+  var s="";for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+  return decodeURIComponent(escape(s));
+}
+function mqttBytes(parts){
+  var len=0,i;for(i=0;i<parts.length;i++)len+=parts[i].length;
+  var out=new Uint8Array(len),off=0;
+  for(i=0;i<parts.length;i++){out.set(parts[i],off);off+=parts[i].length}
+  return out;
+}
+function mqttStr(s){
+  var b=relayEncodeText(s),out=new Uint8Array(2+b.length);
+  out[0]=(b.length>>8)&255;out[1]=b.length&255;out.set(b,2);
+  return out;
+}
+function mqttPacket(type,body){
+  var rl=[],n=body.length;
+  do{var d=n%128;n=Math.floor(n/128);if(n>0)d|=128;rl.push(d)}while(n>0);
+  var out=new Uint8Array(1+rl.length+body.length);
+  out[0]=type;out.set(rl,1);out.set(body,1+rl.length);
+  return out;
+}
+function relayEnsure(){
+  if(!relayBrokers.length){
+    RELAY_BROKERS.forEach(function(url){
+      relayBrokers.push({url:url,ws:null,open:false,buf:new Uint8Array(0),pid:1,backoff:1000,pingTimer:null,reconnectTimer:null});
+    });
+  }
+  relayBrokers.forEach(function(b){if(!b.ws&&!b.reconnectTimer)relayConnect(b)});
+}
+function relayScheduleReconnect(b){
+  if(b.reconnectTimer)return;
+  var delay=b.backoff;
+  b.backoff=Math.min(b.backoff*2,15000);
+  b.reconnectTimer=setTimeout(function(){
+    b.reconnectTimer=null;
+    if(Object.keys(relayChannels).length||curScreen==="home")relayConnect(b);
+  },delay);
+}
+function relayConnect(b){
+  if(isOffline()){relayScheduleReconnect(b);return}
+  var ws;
+  try{ws=new WebSocket(b.url,"mqtt")}catch(e){relayScheduleReconnect(b);return}
+  b.ws=ws;b.open=false;b.buf=new Uint8Array(0);
+  ws.binaryType="arraybuffer";
+  var connectTimer=setTimeout(function(){
+    if(b.ws===ws&&!b.open){try{ws.close()}catch(e){}}
+  },9000);
+  ws.onopen=function(){
+    if(b.ws!==ws)return;
+    var vh=mqttBytes([mqttStr("MQTT"),new Uint8Array([4,2,0,30])]);
+    var payload=mqttStr("iep-"+myId+"-"+randomId(2));
+    try{ws.send(mqttPacket(0x10,mqttBytes([vh,payload])))}catch(e){}
+  };
+  ws.onmessage=function(ev){
+    if(b.ws!==ws)return;
+    if(ev.data&&typeof ev.data!=="string"&&ev.data.byteLength!==undefined)
+      relayOnData(b,new Uint8Array(ev.data));
+  };
+  ws.onclose=function(){
+    clearTimeout(connectTimer);
+    if(b.pingTimer){clearInterval(b.pingTimer);b.pingTimer=null}
+    if(b.ws===ws){b.ws=null;b.open=false}
+    updateNetStatus();relayScheduleReconnect(b);
+  };
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+}
+function relayBrokerSend(b,bytes){
+  if(!b.open||!b.ws)return false;
+  try{b.ws.send(bytes);return true}catch(e){return false}
+}
+function relaySubscribeOnBroker(b,topic){
+  var pid=b.pid;b.pid=(b.pid%65535)+1;
+  var body=mqttBytes([new Uint8Array([pid>>8,pid&255]),mqttStr(topic),new Uint8Array([1])]);
+  relayBrokerSend(b,mqttPacket(0x82,body));
+}
+function relayOnData(b,data){
+  var buf=new Uint8Array(b.buf.length+data.length);
+  buf.set(b.buf,0);buf.set(data,b.buf.length);
+  b.buf=buf;
+  while(b.buf.length>=2){
+    var mult=1,rl=0,i=1,complete=false;
+    while(i<b.buf.length&&i<=4){
+      var d=b.buf[i];rl+=(d&127)*mult;mult*=128;i++;
+      if(!(d&128)){complete=true;break}
+    }
+    if(!complete||b.buf.length<i+rl)break;
+    var type=b.buf[0],body=b.buf.slice(i,i+rl);
+    b.buf=b.buf.slice(i+rl);
+    relayOnPacket(b,type,body);
+  }
+}
+function relayOnPacket(b,type,body){
+  var kind=type>>4;
+  if(kind===2){
+    if(body.length>=2&&body[1]===0){
+      b.open=true;b.backoff=1000;
+      Object.keys(relayChannels).forEach(function(topic){relaySubscribeOnBroker(b,topic)});
+      if(b.pingTimer)clearInterval(b.pingTimer);
+      b.pingTimer=setInterval(function(){
+        if(b.open&&b.ws){try{b.ws.send(new Uint8Array([0xC0,0]))}catch(e){}}
+      },20000);
+      updateNetStatus();
+    }else{try{if(b.ws)b.ws.close()}catch(e){}}
+    return;
+  }
+  if(kind===3){
+    if(body.length<2)return;
+    var tl=(body[0]<<8)|body[1];
+    if(body.length<2+tl)return;
+    var topic=relayDecodeText(body.slice(2,2+tl));
+    var rest=body.slice(2+tl);
+    var qos=(type>>1)&3;
+    if(qos>0){
+      if(rest.length<2)return;
+      var pid=(rest[0]<<8)|rest[1];
+      relayBrokerSend(b,new Uint8Array([0x40,2,pid>>8,pid&255]));
+      rest=rest.slice(2);
+    }
+    relayReceive(topic,relayDecodeText(rest));
+    return;
+  }
+}
+function relayPublishRaw(topic,text,reliable){
+  var qos=reliable?1:0;
+  relayBrokers.forEach(function(b){
+    if(!b.open)return;
+    var parts=[mqttStr(topic)];
+    if(qos){
+      var pid=b.pid;b.pid=(b.pid%65535)+1;
+      parts.push(new Uint8Array([pid>>8,pid&255]));
+    }
+    parts.push(relayEncodeText(text));
+    relayBrokerSend(b,mqttPacket(0x30|(qos<<1),mqttBytes(parts)));
+  });
+}
+function relayPublish(topic,msg,to,reliable){
+  relayEnsure();
+  var env={i:myId+"-"+(++relayMsgSeq),f:myId,to:to||"*",r:reliable?1:0,m:msg};
+  var text=JSON.stringify(env);
+  relayPublishRaw(topic,text,reliable);
+  if(reliable){
+    var pending={topic:topic,text:text,tries:1,timer:null};
+    relayPending[env.i]=pending;
+    var resend=function(){
+      if(relayPending[env.i]!==pending)return;
+      if(pending.tries>=16){delete relayPending[env.i];return}
+      pending.tries++;
+      relayPublishRaw(topic,text,true);
+      pending.timer=setTimeout(resend,900);
+    };
+    pending.timer=setTimeout(resend,900);
+  }
+  return env.i;
+}
+function relayReceive(topic,text){
+  var env;
+  try{env=JSON.parse(text)}catch(e){return}
+  if(!env||!env.m||!env.i||env.f===myId)return;
+  if(env.to!=="*"&&env.to!==myId)return;
+  if(relaySeen[env.i]){
+    if(env.r)relayPublish(topic,{t:"ack",ack:env.i},env.f,false);
+    return;
+  }
+  relaySeen[env.i]=Date.now();relaySeenCount++;
+  if(relaySeenCount>800){
+    var cutoff=Date.now()-90000;
+    Object.keys(relaySeen).forEach(function(k){if(relaySeen[k]<cutoff)delete relaySeen[k]});
+    relaySeenCount=Object.keys(relaySeen).length;
+  }
+  if(env.m.t==="ack"){
+    var pending=relayPending[env.m.ack];
+    if(pending){clearTimeout(pending.timer);delete relayPending[env.m.ack]}
+    return;
+  }
+  if(env.r)relayPublish(topic,{t:"ack",ack:env.i},env.f,false);
+  var handler=relayChannels[topic];
+  if(handler)handler(env.m,env.f);
+}
+function relaySubscribe(topic,handler){
+  relayChannels[topic]=handler;
+  relayEnsure();
+  relayBrokers.forEach(function(b){if(b.open)relaySubscribeOnBroker(b,topic)});
+}
+function relayUnsubscribe(topic){
+  if(!relayChannels[topic])return;
+  delete relayChannels[topic];
+  relayBrokers.forEach(function(b){
+    if(!b.open)return;
+    var pid=b.pid;b.pid=(b.pid%65535)+1;
+    var body=mqttBytes([new Uint8Array([pid>>8,pid&255]),mqttStr(topic)]);
+    relayBrokerSend(b,mqttPacket(0xA2,body));
+  });
+}
+
+/* ================================================================
+   VOIX — messages vocaux courts (appuyer pour parler).
+   Le son enregistré est converti en ADPCM 16 kHz : très léger à
+   transmettre par le relais et lisible sur tous les téléphones et
+   PC, contrairement aux formats d'enregistrement natifs qui
+   changent selon l'appareil. Lecture immédiate à la réception.
+   ================================================================ */
+var ADPCM_STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
+var ADPCM_IDX=[-1,-1,-1,-1,2,4,6,8,-1,-1,-1,-1,2,4,6,8];
+function adpcmEncode(samples){
+  var out=new Uint8Array(Math.ceil(samples.length/2));
+  var pred=0,idx=0;
+  for(var i=0;i<samples.length;i++){
+    var s=Math.max(-32768,Math.min(32767,Math.round(samples[i]*32767)));
+    var step=ADPCM_STEP[idx];
+    var diff=s-pred;
+    var code=0;
+    if(diff<0){code=8;diff=-diff}
+    var tmp=step;
+    if(diff>=tmp){code|=4;diff-=tmp}
+    tmp>>=1;
+    if(diff>=tmp){code|=2;diff-=tmp}
+    tmp>>=1;
+    if(diff>=tmp){code|=1}
+    var dq=step>>3;
+    if(code&4)dq+=step;
+    if(code&2)dq+=step>>1;
+    if(code&1)dq+=step>>2;
+    pred+=(code&8)?-dq:dq;
+    pred=Math.max(-32768,Math.min(32767,pred));
+    idx=Math.max(0,Math.min(88,idx+ADPCM_IDX[code]));
+    if(i%2===0)out[i/2]=code;else out[(i-1)/2]|=(code<<4);
+  }
+  return out;
+}
+function adpcmDecode(bytes,count){
+  var out=new Float32Array(count);
+  var pred=0,idx=0;
+  for(var i=0;i<count;i++){
+    var code=(i%2===0)?(bytes[i/2]&15):(bytes[(i-1)/2]>>4);
+    var step=ADPCM_STEP[idx];
+    var dq=step>>3;
+    if(code&4)dq+=step;
+    if(code&2)dq+=step>>1;
+    if(code&1)dq+=step>>2;
+    pred+=(code&8)?-dq:dq;
+    pred=Math.max(-32768,Math.min(32767,pred));
+    idx=Math.max(0,Math.min(88,idx+ADPCM_IDX[code]));
+    out[i]=pred/32768;
+  }
+  return out;
+}
+function bytesToB64(bytes){
+  var s="",CH=0x8000;
+  for(var i=0;i<bytes.length;i+=CH)
+    s+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CH,bytes.length)));
+  return btoa(s);
+}
+function b64ToBytes(b64){
+  var s=atob(b64),out=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++)out[i]=s.charCodeAt(i);
+  return out;
+}
+
+/* enregistrement micro */
+var micStream=null,micState="unknown"; /* unknown | ok | denied | unavailable */
+var recorder=null,recChunks=[],recStartAt=0,recTimer=null,recLevelRAF=null,recAnalyser=null;
+var recCancelled=false,recording=false,voiceTestOn=false;
+var VOICE_RATE=16000,VOICE_MAX_MS=8000;
+
+function micSupported(){
+  return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+}
+function ensureMic(){
+  if(micStream&&micStream.active)return Promise.resolve(true);
+  if(!micSupported()){micState="unavailable";return Promise.resolve(false)}
+  return navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:true,noiseSuppression:true,autoGainControl:true
+    }}).then(function(stream){
+      micStream=stream;micState="ok";return true;
+    }).catch(function(){micState="denied";return false});
+}
+function stopMic(){
+  if(micStream){micStream.getTracks().forEach(function(t){t.stop()});micStream=null}
+  if(micState==="ok")micState="unknown";
+}
+function pickMime(){
+  var list=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm",""];
+  for(var i=0;i<list.length;i++){
+    if(!list[i]||(window.MediaRecorder&&MediaRecorder.isTypeSupported(list[i])))return list[i];
+  }
+  return "";
+}
+function startLevelMeter(barEl){
+  var ctx=audio();if(!ctx||!micStream)return;
+  try{
+    var src=ctx.createMediaStreamSource(micStream);
+    recAnalyser=ctx.createAnalyser();recAnalyser.fftSize=512;
+    src.connect(recAnalyser);
+  }catch(e){return}
+  var data=new Uint8Array(recAnalyser.fftSize);
+  var tick=function(){
+    if(!recAnalyser)return;
+    recAnalyser.getByteTimeDomainData(data);
+    var peak=0;
+    for(var i=0;i<data.length;i++){var v=Math.abs(data[i]-128)/128;if(v>peak)peak=v}
+    if(barEl)barEl.style.width=Math.min(100,Math.round(peak*130))+"%";
+    recLevelRAF=requestAnimationFrame(tick);
+  };
+  tick();
+}
+function stopLevelMeter(){
+  if(recLevelRAF)cancelAnimationFrame(recLevelRAF);
+  recLevelRAF=null;recAnalyser=null;
+}
+
+/* Convertit l'enregistrement en ADPCM 16 kHz mono normalisé. */
+function encodeVoiceBlob(blob){
+  var ctx=audio();
+  if(!ctx)return Promise.reject(new Error("audio"));
+  return blob.arrayBuffer().then(function(ab){
+    return new Promise(function(resolve,reject){
+      var p=ctx.decodeAudioData(ab,resolve,reject);
+      if(p&&p.then)p.then(resolve,reject);
+    });
+  }).then(function(buffer){
+    var dur=Math.min(buffer.duration,VOICE_MAX_MS/1000);
+    var frames=Math.max(1,Math.round(dur*VOICE_RATE));
+    var off=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,frames,VOICE_RATE);
+    var src=off.createBufferSource();src.buffer=buffer;src.connect(off.destination);src.start(0);
+    return off.startRendering();
+  }).then(function(rendered){
+    var samples=rendered.getChannelData(0);
+    var peak=0,i;
+    for(i=0;i<samples.length;i++){var a=Math.abs(samples[i]);if(a>peak)peak=a}
+    var gain=peak>0.02?Math.min(3,0.92/peak):1;
+    var scaled=new Float32Array(samples.length);
+    for(i=0;i<samples.length;i++)scaled[i]=samples[i]*gain;
+    return {bytes:adpcmEncode(scaled),count:samples.length,dur:samples.length/VOICE_RATE,
+            buffer:rendered};
+  });
+}
+
+/* réception et lecture des messages vocaux */
+var voiceStore={};      /* vid -> {buffer,dur,ready} */
+var voiceAssemblies={}; /* vid -> {parts,total,meta,from} */
+function storeVoiceBuffer(vid,buffer,dur){
+  voiceStore[vid]={buffer:buffer,dur:dur,ready:true};
+}
+function playVoice(vid){
+  var v=voiceStore[vid];
+  if(!v||!v.ready)return false;
+  var ctx=audio();if(!ctx)return false;
+  var src=ctx.createBufferSource();src.buffer=v.buffer;
+  var g=ctx.createGain();g.gain.value=1.15;
+  src.connect(g);g.connect(masterGain);src.start();
+  return true;
+}
+function voiceBufferFromAdpcm(bytes,count){
+  var ctx=audio();if(!ctx)return null;
+  var samples=adpcmDecode(bytes,count);
+  var buffer=ctx.createBuffer(1,count,VOICE_RATE);
+  buffer.copyToChannel(samples,0);
+  return buffer;
+}
+/* Un morceau de message vocal arrive : on réassemble, puis lecture immédiate. */
+function receiveVoiceChunk(msg,fromId,onComplete){
+  var vid=msg.vid;
+  if(!vid||typeof msg.idx!=="number"||!msg.total)return;
+  var asm=voiceAssemblies[vid];
+  if(!asm){asm=voiceAssemblies[vid]={parts:{},total:msg.total,meta:msg,from:fromId,got:0}}
+  if(asm.parts[msg.idx]==null){asm.parts[msg.idx]=msg.data;asm.got++}
+  if(asm.got<asm.total)return;
+  delete voiceAssemblies[vid];
+  var b64="";
+  for(var i=0;i<asm.total;i++)b64+=asm.parts[i]||"";
+  var bytes;
+  try{bytes=b64ToBytes(b64)}catch(e){return}
+  var meta=asm.meta;
+  if(meta.fmt==="adpcm"){
+    var buffer=voiceBufferFromAdpcm(bytes,meta.count||bytes.length*2);
+    if(buffer){
+      storeVoiceBuffer(vid,buffer,meta.dur||0);
+      if(onComplete)onComplete(vid,meta,fromId);
+    }
+  }else{
+    /* repli : format natif de l'appareil émetteur */
+    var ctx=audio();if(!ctx)return;
+    var ab=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+    var done=function(buf){
+      storeVoiceBuffer(vid,buf,meta.dur||buf.duration);
+      if(onComplete)onComplete(vid,meta,fromId);
+    };
+    var p=ctx.decodeAudioData(ab,done,function(){});
+    if(p&&p.catch)p.catch(function(){});
+  }
+}
+function voiceChunks(vid,payload){
+  /* payload : {fmt,count,dur,b64} -> liste de messages découpés */
+  var SIZE=9000,chunks=[];
+  var total=Math.max(1,Math.ceil(payload.b64.length/SIZE));
+  for(var i=0;i<total;i++){
+    chunks.push({t:"vchunk",vid:vid,idx:i,total:total,fmt:payload.fmt,
+      count:payload.count,dur:payload.dur,data:payload.b64.substr(i*SIZE,SIZE)});
+  }
+  return chunks;
+}
+
+/* ================================================================
+   ÉTAT DE PARTIE
+   S = état complet (hôte ou même téléphone), pub = vue publique
+   envoyée à tout le monde (sans le mot ni l'imposteur),
+   priv = rôle secret du joueur de cet appareil.
+   ================================================================ */
+var curScreen="home";
+var myName="",isHost=false,isLocal=false,salonCode="",topic="",hostId="";
+var S=null,pub=null,priv=null;
+var joining=false,joiningSlow=false,connLost=false,lastHostMsg=0;
+var timers={};
+var ui={flipped:false,voteSel:null,gateFor:null,clueDraft:"",voiceText:false,
+        speakingPid:null,speakingUntil:0,micMsg:"",key:""};
+var localCfg={theme:"mix",tours:1};
+var voiceChunkCache={};
+
+function setScreen(name){
+  curScreen=name;
+  ["home","local","lobby","game"].forEach(function(n){
+    $("#scr-"+n).classList.toggle("active",n===name);
+  });
+  window.scrollTo(0,0);
+}
+function playerById(list,id){
+  for(var i=0;i<(list||[]).length;i++)if(list[i].id===id)return list[i];
+  return null;
+}
+function newPlayer(id,name,idx){
+  return {id:id,name:name,color:PLAYER_COLORS[idx%PLAYER_COLORS.length],
+          score:0,ready:false,connected:true,gone:false,lastSeen:Date.now()};
+}
+function activePlayers(){return S.players.filter(function(p){return !p.gone})}
+function publicView(){
+  if(!S)return null;
+  return {
+    seq:S.seq,phase:S.phase,round:S.round,theme:S.theme,roundTheme:S.roundTheme,
+    mode:S.mode,tours:S.tours,tour:S.tour,
+    turnPid:(S.phase==="clue"&&S.order.length)?S.order[S.turnIdx]:null,
+    order:S.order.slice(),
+    players:S.players.map(function(p){
+      return {id:p.id,name:p.name,color:p.color,score:p.score,ready:p.ready,
+              connected:p.connected,gone:p.gone};
+    }),
+    clues:S.clues.map(function(c){
+      return {pid:c.pid,text:c.text||null,vid:c.vid||null,dur:c.dur||0,
+              tour:c.tour,skipped:!!c.skipped};
+    }),
+    votedIds:Object.keys(S.votes),
+    seenIds:S.seen.slice(),
+    guessPid:S.phase==="guess"?S.impostor:null,
+    result:S.phase==="result"?S.result:null,
+    hostId:isLocal?null:myId
+  };
+}
+function privateFor(pid){
+  if(!S||!S.word)return null;
+  var imp=pid===S.impostor;
+  return {role:imp?"imposteur":"innocent",word:imp?null:S.word,
+          theme:S.roundTheme,round:S.round,
+          options:(S.phase==="guess"&&imp)?S.guessOptions:null};
+}
+function actorId(){
+  if(!pub)return myId;
+  if(!isLocal)return myId;
+  if(pub.phase==="reveal"){
+    for(var i=0;i<pub.order.length;i++)
+      if(pub.seenIds.indexOf(pub.order[i])<0)return pub.order[i];
+    return null;
+  }
+  if(pub.phase==="clue")return pub.turnPid;
+  if(pub.phase==="vote"){
+    for(var j=0;j<pub.order.length;j++)
+      if(pub.votedIds.indexOf(pub.order[j])<0)return pub.order[j];
+    return null;
+  }
+  if(pub.phase==="guess")return pub.guessPid;
+  return null;
+}
+function me(){return pub?playerById(pub.players,actorId()):null}
+
+/* effets sonores/vibrations quand l'état public change */
+var prevPubKey="";
+function pubEffects(oldPub){
+  if(!pub)return;
+  var key=pub.round+"|"+pub.phase+"|"+pub.turnPid+"|"+pub.clues.length+"|"+pub.votedIds.length;
+  if(key===prevPubKey)return;
+  var first=!oldPub;
+  prevPubKey=key;
+  if(first)return;
+  if(pub.phase==="reveal"&&oldPub.phase!=="reveal"){SFX.pop();vibe(60)}
+  if(pub.phase==="clue"&&pub.turnPid===actorId()&&!isLocal){SFX.turn();vibe([70,50,70])}
+  if(pub.phase==="clue"&&oldPub.phase==="reveal"){SFX.send()}
+  if(pub.phase==="vote"&&oldPub.phase!=="vote"){SFX.vote();vibe([80,60,80])}
+  if(pub.phase==="guess"&&oldPub.phase!=="guess"){SFX.drum();vibe([60,40,60,40,120])}
+  if(pub.phase==="result"&&oldPub.phase!=="result"){
+    SFX.reveal();vibe([120,60,200]);
+    var resAtReveal=pub.result;
+    setTimeout(function(){
+      var r=resAtReveal;
+      var iWon=false;
+      if(r&&!isLocal){
+        var mine=r.points[myId]||0;
+        iWon=mine>=2;
+      }
+      if(!r||!r.note){iWon?SFX.win():SFX.lose()}
+      if(!isLocal&&iWon)confetti();
+      if(isLocal)confetti();
+    },650);
+  }
+}
+
+/* l'hôte (ou le mode même téléphone) a modifié l'état */
+function hostMutated(){
+  if(!S)return;
+  S.seq++;
+  var old=pub;
+  pub=publicView();
+  if(isLocal){priv=privateFor(actorId())}
+  else if(isHost){priv=privateFor(myId);broadcastState()}
+  pubEffects(old);
+  render();
+}
+function broadcastState(){
+  if(isLocal||!topic||!pub)return;
+  relayPublish(topic,{t:"state",pub:pub},"*",false);
+}
+function sendPrivate(pid){
+  if(isLocal||!topic)return;
+  var p=privateFor(pid);
+  if(p)relayPublish(topic,{t:"private",priv:p},pid,true);
+}
+function sendAllPrivate(){
+  if(isLocal)return;
+  S.players.forEach(function(pl){if(pl.id!==myId)sendPrivate(pl.id)});
+}
+
+/* ---------- déroulement d'une manche (côté hôte) ---------- */
+function pickWord(themeKey){
+  var words=THEMES[themeKey].words;
+  if(!S.used[themeKey])S.used[themeKey]=[];
+  var avail=words.filter(function(w){return S.used[themeKey].indexOf(w)<0});
+  if(!avail.length){S.used[themeKey]=[];avail=words}
+  var w=avail[Math.floor(Math.random()*avail.length)];
+  S.used[themeKey].push(w);
+  return w;
+}
+function startRound(){
+  var act=activePlayers();
+  if(act.length<3)return false;
+  S.round++;
+  S.roundTheme=S.theme==="mix"
+    ?Object.keys(THEMES)[Math.floor(Math.random()*Object.keys(THEMES).length)]
+    :S.theme;
+  S.word=pickWord(S.roundTheme);
+  S.order=shuffle(act.map(function(p){return p.id}));
+  S.impostor=S.order[Math.floor(Math.random()*S.order.length)];
+  S.clues=[];S.votes={};S.seen=[];S.tour=1;S.turnIdx=0;
+  S.result=null;S.guessOptions=null;S.caught=false;
+  S.phase="reveal";
+  ui.flipped=false;ui.voteSel=null;ui.gateFor=null;ui.clueDraft="";ui.voiceText=false;
+  hostMutated();
+  sendAllPrivate();
+  return true;
+}
+function backToLobby(){
+  S.phase="lobby";S.clues=[];S.votes={};S.seen=[];S.result=null;S.word=null;
+  S.players.forEach(function(p){if(p.id!==myId)p.ready=false});
+  hostMutated();
+}
+function applySeen(pid){
+  if(!S||S.phase!=="reveal")return;
+  if(S.seen.indexOf(pid)>=0)return;
+  S.seen.push(pid);
+  var act=activePlayers();
+  if(act.every(function(p){return S.seen.indexOf(p.id)>=0})){
+    S.phase="clue";S.turnIdx=0;skipGoneTurns();
+  }
+  hostMutated();
+}
+function skipGoneTurns(){
+  var guard=0;
+  while(S.phase==="clue"&&guard++<40){
+    var p=playerById(S.players,S.order[S.turnIdx]);
+    if(p&&!p.gone)return;
+    advanceTurn(true);
+  }
+}
+function advanceTurn(silent){
+  S.turnIdx++;
+  if(S.turnIdx>=S.order.length){
+    if(S.tour<S.tours){S.tour++;S.turnIdx=0}
+    else{S.phase="vote";S.turnIdx=0}
+  }
+  if(!silent)hostMutated();
+}
+function clueError(pid,text){
+  var t=String(text||"").trim();
+  if(!t)return "Écris un indice d'abord.";
+  if(t.length>40)return "Indice trop long : 40 caractères max.";
+  var nw=norm(S.word),nt=norm(t);
+  if(nt===nw||(" "+nt+" ").indexOf(" "+nw+" ")>=0)
+    return "Trop évident : ton indice contient le mot secret !";
+  return null;
+}
+function applyClue(pid,clue){
+  if(!S||S.phase!=="clue")return "Ce n'est plus le moment des indices.";
+  if(S.order[S.turnIdx]!==pid)return "Ce n'est pas ton tour.";
+  if(clue.text){
+    var err=clueError(pid,clue.text);
+    if(err)return err;
+  }
+  S.clues.push({pid:pid,text:clue.text?String(clue.text).trim():null,
+                vid:clue.vid||null,dur:clue.dur||0,tour:S.tour,skipped:!!clue.skipped});
+  advanceTurn(true);
+  skipGoneTurns();
+  hostMutated();
+  return null;
+}
+function applyVote(pid,target){
+  if(!S||S.phase!=="vote")return;
+  if(pid===target)return;
+  if(!playerById(S.players,target))return;
+  if(S.votes[pid])return;
+  S.votes[pid]=target;
+  var act=activePlayers();
+  if(act.every(function(p){return S.votes[p.id]})){finishVotes();return}
+  hostMutated();
+}
+function finishVotes(){
+  var counts={};
+  Object.keys(S.votes).forEach(function(v){
+    counts[S.votes[v]]=(counts[S.votes[v]]||0)+1;
+  });
+  var top=0,topIds=[];
+  Object.keys(counts).forEach(function(id){
+    if(counts[id]>top){top=counts[id];topIds=[id]}
+    else if(counts[id]===top)topIds.push(id);
+  });
+  S.topIds=topIds;
+  S.caught=topIds.length===1&&topIds[0]===S.impostor&&top>0;
+  var imp=playerById(S.players,S.impostor);
+  if(S.caught&&imp&&!imp.gone){
+    var others=shuffle(THEMES[S.roundTheme].words.filter(function(w){return w!==S.word}));
+    S.guessOptions=shuffle([S.word,others[0],others[1],others[2]]);
+    S.phase="guess";
+    hostMutated();
+    sendPrivate(S.impostor);
+  }else{
+    computeResult(null,null);
+  }
+}
+function applyGuess(pid,word){
+  if(!S||S.phase!=="guess"||pid!==S.impostor)return;
+  computeResult(word===S.word,null);
+}
+function computeResult(guessCorrect,note){
+  var points={};
+  S.players.forEach(function(p){points[p.id]=0});
+  if(!note){
+    if(S.caught){
+      Object.keys(S.votes).forEach(function(v){
+        if(v!==S.impostor&&S.votes[v]===S.impostor)points[v]+=2;
+      });
+      if(guessCorrect)points[S.impostor]+=2;
+    }else{
+      points[S.impostor]+=3;
+      Object.keys(S.votes).forEach(function(v){
+        if(v!==S.impostor&&S.votes[v]===S.impostor)points[v]+=1;
+      });
+    }
+  }
+  S.players.forEach(function(p){p.score+=points[p.id]||0});
+  S.result={impostorId:S.impostor,word:S.word,theme:S.roundTheme,
+            caught:!!S.caught,guessCorrect:guessCorrect,note:note||null,
+            votes:Object.assign({},S.votes),points:points,topIds:S.topIds||[]};
+  S.phase="result";
+  hostMutated();
+  sendAllPrivate();
+}
+function playerGone(pid){
+  var p=playerById(S.players,pid);
+  if(!p)return;
+  if(S.phase==="lobby"){
+    S.players=S.players.filter(function(x){return x.id!==pid});
+    hostMutated();return;
+  }
+  p.gone=true;p.connected=false;
+  if(pid===S.impostor&&S.phase!=="result"){
+    computeResult(null,"imposteur-parti");
+    return;
+  }
+  if(S.phase==="clue"&&S.order[S.turnIdx]===pid){
+    S.clues.push({pid:pid,text:null,vid:null,dur:0,tour:S.tour,skipped:true});
+    advanceTurn(true);skipGoneTurns();
+  }
+  if(S.phase==="reveal"){
+    var act=activePlayers();
+    if(act.length&&act.every(function(x){return S.seen.indexOf(x.id)>=0})){
+      S.phase="clue";S.turnIdx=0;skipGoneTurns();
+    }
+  }
+  if(S.phase==="vote"){
+    var act2=activePlayers();
+    if(act2.length&&act2.every(function(x){return S.votes[x.id]})){finishVotes();return}
+  }
+  if(activePlayers().length<3&&S.phase!=="result"){
+    computeResult(null,"pas-assez");
+    return;
+  }
+  hostMutated();
+}
+
+/* ================================================================
+   SESSION EN LIGNE
+   ================================================================ */
+function clearSessionTimers(){
+  Object.keys(timers).forEach(function(k){clearInterval(timers[k]);clearTimeout(timers[k])});
+  timers={};
+}
+function resetSession(){
+  clearSessionTimers();
+  if(topic)relayUnsubscribe(topic);
+  Object.keys(relayPending).forEach(function(k){
+    clearTimeout(relayPending[k].timer);delete relayPending[k];
+  });
+  stopMic();stopLevelMeter();
+  S=null;pub=null;priv=null;topic="";salonCode="";hostId="";
+  isHost=false;isLocal=false;joining=false;joiningSlow=false;connLost=false;
+  prevPubKey="";voiceStore={};voiceAssemblies={};voiceChunkCache={};
+  ui={flipped:false,voteSel:null,gateFor:null,clueDraft:"",voiceText:false,
+      speakingPid:null,speakingUntil:0,micMsg:"",key:""};
+}
+function shareLink(){
+  return "https://onome-web.github.io/imposteur-entre-potes/?salon="+salonCode;
+}
+function createSalon(name){
+  resetSession();
+  myName=name;isHost=true;isLocal=false;
+  salonCode=randomCode();
+  topic=RELAY_BASE+"salon/"+salonCode;
+  S={seq:0,phase:"lobby",round:0,theme:"mix",roundTheme:null,mode:"texte",
+     tours:1,tour:1,turnIdx:0,order:[],players:[newPlayer(myId,name,0)],
+     clues:[],votes:{},seen:[],word:null,impostor:null,guessOptions:null,
+     caught:false,topIds:[],result:null,used:{}};
+  S.players[0].ready=true;
+  relaySubscribe(topic,hostHandle);
+  hostMutated();
+  setScreen("lobby");
+  timers.heartbeat=setInterval(function(){
+    if(!isHost||!S)return;
+    var meP=playerById(S.players,myId);if(meP)meP.lastSeen=Date.now();
+    var changed=false,now=Date.now();
+    S.players.slice().forEach(function(p){
+      if(p.id===myId||p.gone)return;
+      var silent=now-p.lastSeen;
+      if(p.connected&&silent>13000){p.connected=false;changed=true}
+      if(S.phase==="lobby"&&silent>45000){
+        S.players=S.players.filter(function(x){return x.id!==p.id});changed=true;
+      }
+    });
+    if(changed)hostMutated();else broadcastState();
+  },3500);
+  SFX.join();vibe(50);
+}
+function joinSalon(name,code){
+  resetSession();
+  myName=name;isHost=false;isLocal=false;
+  salonCode=code;topic=RELAY_BASE+"salon/"+code;
+  joining=true;joiningSlow=false;lastHostMsg=Date.now();
+  relaySubscribe(topic,guestHandle);
+  setScreen("lobby");
+  render();
+  var sendJoin=function(){
+    if(!joining)return;
+    relayPublish(topic,{t:"join",name:myName},"*",false);
+  };
+  sendJoin();
+  timers.joinRetry=setInterval(sendJoin,1600);
+  timers.joinSlow=setTimeout(function(){
+    if(joining){joiningSlow=true;render()}
+  },11000);
+  timers.ping=setInterval(function(){
+    if(joining||!hostId)return;
+    relayPublish(topic,{t:"ping"},hostId,false);
+    var lost=Date.now()-lastHostMsg>16000;
+    if(lost!==connLost){connLost=lost;render()}
+    if(lost)relayPublish(topic,{t:"resync",name:myName},hostId,false);
+  },4000);
+}
+function startLocal(names){
+  resetSession();
+  isLocal=true;isHost=true;myName=names[0];
+  S={seq:0,phase:"lobby",round:0,theme:localCfg.theme,roundTheme:null,
+     mode:"texte",tours:localCfg.tours,tour:1,turnIdx:0,order:[],
+     players:names.map(function(n,i){return newPlayer("local-"+i,n,i)}),
+     clues:[],votes:{},seen:[],word:null,impostor:null,guessOptions:null,
+     caught:false,topIds:[],result:null,used:{}};
+  S.players.forEach(function(p){p.ready=true});
+  setScreen("game");
+  startRound();
+}
+function leaveSalon(silent){
+  if(!isLocal&&topic){
+    if(isHost){
+      for(var i=0;i<3;i++)
+        (function(d){setTimeout(function(){
+          relayPublish(topic,{t:"host-left"},"*",false);
+        },d)})(i*220);
+    }else if(hostId){
+      relayPublish(topic,{t:"bye"},hostId,false);
+      relayPublish(topic,{t:"bye"},hostId,false);
+    }
+  }
+  var wasTopic=topic;
+  setTimeout(function(){if(wasTopic&&wasTopic!==topic)relayUnsubscribe(wasTopic)},800);
+  resetSession();
+  setScreen("home");
+  if(!silent){SFX.click();vibe(30)}
+}
+window.addEventListener("beforeunload",function(){
+  if(!topic||isLocal)return;
+  if(isHost)relayPublish(topic,{t:"host-left"},"*",false);
+  else if(hostId)relayPublish(topic,{t:"bye"},hostId,false);
+});
+
+function dedupeName(name){
+  var base=name,n=2,out=name;
+  while(S.players.some(function(p){return norm(p.name)===norm(out)})){
+    out=base+" "+n;n++;
+  }
+  return out;
+}
+function setSpeaking(pid){
+  ui.speakingPid=pid;ui.speakingUntil=Date.now()+9000;
+  var el=$("#speakingBox");
+  if(el)el.outerHTML=speakingHtml();
+  clearTimeout(timers.speakingOff);
+  timers.speakingOff=setTimeout(function(){
+    if(Date.now()>=ui.speakingUntil){
+      ui.speakingPid=null;
+      var el2=$("#speakingBox");
+      if(el2)el2.outerHTML=speakingHtml();
+    }
+  },9200);
+}
+
+/* messages reçus par l'hôte */
+function hostHandle(msg,from){
+  if(!S||!isHost||isLocal)return;
+  var sender=playerById(S.players,from);
+  if(sender){sender.lastSeen=Date.now();
+    if(!sender.connected&&!sender.gone){sender.connected=true;hostMutated()}}
+  switch(msg.t){
+    case "join": case "resync": {
+      if(sender){
+        sender.connected=true;sender.gone=false;
+        broadcastState();sendPrivate(from);hostMutated();
+      }else if(S.phase!=="lobby"){
+        relayPublish(topic,{t:"reject",reason:"started"},from,true);
+      }else if(S.players.length>=8){
+        relayPublish(topic,{t:"reject",reason:"full"},from,true);
+      }else{
+        var name=dedupeName(String(msg.name||"Joueur").slice(0,14)||"Joueur");
+        S.players.push(newPlayer(from,name,S.players.length));
+        SFX.join();vibe(50);
+        hostMutated();
+        toast(name+" a rejoint le salon");
+      }
+      break;
+    }
+    case "ping": break;
+    case "bye": if(sender)playerGone(from); break;
+    case "ready":
+      if(sender&&S.phase==="lobby"){sender.ready=!!msg.ready;SFX.ready();hostMutated()}
+      break;
+    case "seen": applySeen(from); break;
+    case "clue": {
+      var err=applyClue(from,{text:msg.text});
+      if(err)relayPublish(topic,{t:"clue-error",message:err},from,true);
+      break;
+    }
+    case "vote": applyVote(from,msg.target); break;
+    case "guess": applyGuess(from,msg.word); break;
+    case "speaking": setSpeaking(from); break;
+    case "vchunk": {
+      if(!voiceChunkCache[msg.vid])voiceChunkCache[msg.vid]={};
+      voiceChunkCache[msg.vid][msg.idx]=msg;
+      receiveVoiceChunk(msg,from,function(vid,meta){
+        var chunks=voiceChunkCache[vid]||{};
+        delete voiceChunkCache[vid];
+        var err2=applyClue(from,{vid:vid,dur:meta.dur||0});
+        if(err2){
+          relayPublish(topic,{t:"clue-error",message:err2},from,true);
+          return;
+        }
+        /* l'hôte redistribue le message vocal aux autres joueurs */
+        S.players.forEach(function(p){
+          if(p.id===myId||p.id===from||p.gone)return;
+          Object.keys(chunks).forEach(function(idx){
+            relayPublish(topic,chunks[idx],p.id,true);
+          });
+        });
+        SFX.voiceIn();
+      });
+      break;
+    }
+  }
+}
+
+/* messages reçus par un invité */
+function guestHandle(msg,from){
+  switch(msg.t){
+    case "state": {
+      hostId=from;lastHostMsg=Date.now();
+      if(connLost)connLost=false;
+      if(joining){
+        joining=false;
+        if(timers.joinRetry){clearInterval(timers.joinRetry);delete timers.joinRetry}
+        SFX.join();vibe(60);
+        toast("Tu es dans le salon "+salonCode);
+      }
+      if(!pub||msg.pub.seq>pub.seq||msg.pub.round!==pub.round){
+        var old=pub;pub=msg.pub;
+        pubEffects(old);
+        setScreen(pub.phase==="lobby"?"lobby":"game");
+        render();
+      }
+      break;
+    }
+    case "private":
+      priv=msg.priv;lastHostMsg=Date.now();
+      if(pub&&(pub.phase==="reveal"||pub.phase==="guess"))render();
+      break;
+    case "reject": {
+      var reason=msg.reason==="full"
+        ?"Ce salon est plein (8 joueurs max)."
+        :"La partie a déjà commencé dans ce salon. Demande à l'hôte de revenir au salon d'attente.";
+      leaveSalon(true);
+      toast(reason,5200);SFX.error();vibe([80,50,80]);
+      break;
+    }
+    case "kicked":
+      leaveSalon(true);
+      toast("L'hôte t'a retiré du salon.",4200);SFX.error();
+      break;
+    case "host-left":
+      leaveSalon(true);
+      toast("L'hôte a quitté le salon, la partie est terminée.",4800);
+      SFX.lose();vibe([80,50,80]);
+      break;
+    case "clue-error":
+      toast(msg.message||"Indice refusé.",4200);SFX.error();vibe(80);
+      break;
+    case "speaking": setSpeaking(from); break;
+    case "vchunk":
+      receiveVoiceChunk(msg,from,function(vid,meta){
+        var who=pub?playerById(pub.players,meta.pid):null;
+        SFX.voiceIn();
+        var played=playVoice(vid);
+        if(who)toast(played?"Indice vocal de "+who.name
+                           :"Indice vocal de "+who.name+" : appuie sur Écouter",3600);
+        vibe(60);
+        render();
+      });
+      break;
+  }
+}
+
+/* actions du joueur de cet appareil */
+function doReady(ready){
+  if(isHost)return;
+  relayPublish(topic,{t:"ready",ready:ready},hostId,true);
+  SFX.ready();vibe(40);
+}
+function doSeen(){
+  SFX.pop();vibe(50);
+  if(isLocal||isHost)applySeen(actorId());
+  else relayPublish(topic,{t:"seen"},hostId,true);
+}
+function doClueText(text){
+  var err=null;
+  if(priv&&priv.role==="innocent"&&priv.word){
+    var nw=norm(priv.word),nt=norm(text);
+    if(nt===nw||(" "+nt+" ").indexOf(" "+nw+" ")>=0)
+      err="Trop évident : ton indice contient le mot secret !";
+  }
+  if(!String(text||"").trim())err="Écris un indice d'abord.";
+  if(err){toast(err,4200);SFX.error();vibe(80);return false}
+  if(isLocal||isHost){
+    err=applyClue(actorId(),{text:text});
+    if(err){toast(err,4200);SFX.error();return false}
+  }else{
+    relayPublish(topic,{t:"clue",text:String(text).trim()},hostId,true);
+  }
+  ui.clueDraft="";ui.voiceText=false;
+  SFX.send();vibe(50);
+  return true;
+}
+function doVote(target){
+  SFX.vote();vibe([60,40,90]);
+  if(isLocal||isHost)applyVote(actorId(),target);
+  else relayPublish(topic,{t:"vote",target:target},hostId,true);
+}
+function doGuess(word){
+  SFX.drum();vibe(80);
+  if(isLocal||isHost)applyGuess(actorId(),word);
+  else relayPublish(topic,{t:"guess",word:word},hostId,true);
+}
+function sendVoiceClue(payload,buffer){
+  var vid=myId+"-"+randomId(8);
+  storeVoiceBuffer(vid,buffer,payload.dur);
+  var chunks=voiceChunks(vid,payload);
+  chunks.forEach(function(c){c.pid=myId});
+  if(isHost){
+    var err=applyClue(myId,{vid:vid,dur:payload.dur});
+    if(err){toast(err,4200);return}
+    S.players.forEach(function(p){
+      if(p.id===myId||p.gone)return;
+      chunks.forEach(function(c){relayPublish(topic,c,p.id,true)});
+    });
+  }else{
+    chunks.forEach(function(c){relayPublish(topic,c,hostId,true)});
+    toast("Indice vocal envoyé",2600);
+  }
+  ui.voiceText=false;
+  SFX.send();vibe(60);
+}
+
+/* ================================================================
+   AFFICHAGE
+   ================================================================ */
+var renderPending=false,lastClueCount=0;
+function avaHtml(p,size){
+  return '<span class="ava" style="background:'+p.color+'" aria-hidden="true">'
+    +esc((p.name||"?").charAt(0).toUpperCase())+"</span>";
+}
+function themeLabel(key){
+  if(key==="mix")return "Mélange surprise";
+  return THEMES[key]?THEMES[key].label:key;
+}
+function speakingHtml(){
+  if(ui.speakingPid&&Date.now()<ui.speakingUntil&&pub){
+    var p=playerById(pub.players,ui.speakingPid);
+    if(p)return '<div class="speaking" id="speakingBox"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span>'
+      +esc(p.name)+" est en train de parler…</div>";
+  }
+  return '<div id="speakingBox"></div>';
+}
+function render(){
+  if(recording){renderPending=true;return}
+  var input=$("#clueInput");
+  if(input)ui.clueDraft=input.value;
+  if(pub){
+    var key=pub.round+"|"+pub.phase+"|"+actorId();
+    if(key!==ui.key){
+      ui.key=key;ui.flipped=false;ui.voteSel=null;ui.gateFor=null;
+      ui.voiceText=false;ui.micMsg="";
+      if(pub.phase!=="clue")ui.clueDraft="";
+    }
+  }
+  if(curScreen==="lobby")renderLobby();
+  else if(curScreen==="game")renderGame();
+  updateNetStatus();
+}
+
+function playersListHtml(){
+  return '<div class="players">'+pub.players.map(function(p){
+    var tags="";
+    if(pub.hostId&&p.id===pub.hostId)tags+='<span class="tag host">Hôte</span>';
+    if(p.gone||!p.connected)tags+='<span class="tag off">Déconnecté</span>';
+    else if(p.ready)tags+='<span class="tag ready">Prêt</span>';
+    else tags+='<span class="tag wait">Pas prêt</span>';
+    var kick=(isHost&&!isLocal&&p.id!==myId)
+      ?'<button class="kick" data-action="kick" data-id="'+p.id+'" aria-label="Retirer '+esc(p.name)+'">'+ICONS.x+"</button>":"";
+    return '<div class="prow'+(p.connected?"":" dim")+'">'+avaHtml(p)
+      +'<span class="pname">'+esc(p.name)+(p.id===myId?" (toi)":"")+"</span>"+tags+kick+"</div>";
+  }).join("")+"</div>";
+}
+function themeChipsHtml(current,action,disabled){
+  var keys=["mix"].concat(Object.keys(THEMES));
+  return '<div class="chips">'+keys.map(function(k){
+    var icon=k==="mix"?ICONS.mix:ICONS[THEMES[k].icon];
+    return '<button class="chip'+(current===k?" sel":"")+'" data-action="'+action
+      +'" data-v="'+k+'"'+(disabled?" disabled":"")+">"+icon+esc(themeLabel(k))+"</button>";
+  }).join("")+"</div>";
+}
+function toursChipsHtml(current,action,disabled){
+  return '<div class="chips">'+[1,2].map(function(n){
+    return '<button class="chip'+(current===n?" sel":"")+'" data-action="'+action
+      +'" data-v="'+n+'"'+(disabled?" disabled":"")+">"+ICONS.clock
+      +(n===1?"1 tour d'indices":"2 tours d'indices")+"</button>";
+  }).join("")+"</div>";
+}
+function micTestHtml(){
+  if(pub.mode!=="vocal")return "";
+  var inner="";
+  if(!micSupported()){
+    inner='<div class="notice err">Le micro n\'est pas disponible sur cet appareil ou ce navigateur. Tu pourras écrire tes indices à la place pendant la partie.</div>';
+  }else if(micState==="denied"){
+    inner='<div class="notice err">Micro refusé. Autorise le micro dans les réglages de ton navigateur, ou écris tes indices pendant la partie.</div>'
+      +'<button class="btn white small" data-action="mic-activate">'+ICONS.mic+"Réessayer d'activer le micro</button>";
+  }else if(voiceTestOn&&micState==="ok"){
+    inner='<p class="hint">Parle : la barre doit bouger. Ton micro est prêt pour la partie.</p>'
+      +'<div class="level-bar mb"><i id="testLevelFill"></i></div>'
+      +'<button class="btn white small" data-action="mic-test-stop">'+ICONS.check+"Micro prêt</button>";
+  }else if(micState==="ok"){
+    inner='<div class="notice ok">Micro autorisé, tu es prêt pour les indices vocaux.</div>';
+  }else{
+    inner='<p class="hint">Mode vocal : active ton micro maintenant pour éviter les surprises pendant la partie. On te demandera l\'autorisation.</p>'
+      +'<button class="btn pink small" data-action="mic-activate">'+ICONS.mic+"Activer et tester mon micro</button>";
+  }
+  return '<h3 class="sect-title">'+ICONS.mic+"Ton micro</h3>"+inner;
+}
+function renderLobby(){
+  var root=$("#lobbyRoot");
+  if(joining){
+    root.innerHTML='<div class="card pop-in center">'
+      +'<h2 class="panel-title">On rejoint le salon '+esc(salonCode)+'</h2>'
+      +'<div class="spin"></div>'
+      +(joiningSlow
+        ?'<div class="notice">Toujours pas de réponse. Vérifie le code, et demande à l\'hôte de garder le salon ouvert sur son écran. On continue d\'essayer…</div>'
+        :'<p class="panel-sub">Connexion au salon<span class="waiting-dots"></span></p>')
+      +(isOffline()?'<div class="notice err">Tu es hors ligne. Reconnecte-toi à Internet, ou joue en mode même téléphone.</div>':"")
+      +'<button class="btn white" data-action="leave">'+ICONS.door+"Annuler</button></div>";
+    return;
+  }
+  if(!pub){root.innerHTML="";return}
+  var act=pub.players.filter(function(p){return !p.gone});
+  var readyCount=act.filter(function(p){return p.ready}).length;
+  var allReady=act.length>=3&&act.every(function(p){return p.ready});
+  var myP=playerById(pub.players,myId);
+  var html="";
+  html+='<div class="case c-violet pop-in center">'
+    +'<p class="hint" style="color:#fff;margin:0">Code du salon — donne-le à tes potes</p>'
+    +'<div class="code-big">'+esc(salonCode)+"</div>"
+    +'<div class="btnrow">'
+    +'<button class="btn yellow small" data-action="copy-link">'+ICONS.copy+"Copier le lien d'invitation</button>"
+    +'<button class="btn white small" data-action="share-link">'+ICONS.share+"Partager l'invitation</button>"
+    +"</div></div>";
+
+  html+='<div class="card mt"><h3 class="sect-title">'+ICONS.users
+    +"Joueurs ("+act.length+"/8) — "+readyCount+" prêt"+(readyCount>1?"s":"")+"</h3>"
+    +playersListHtml()
+    +(act.length<3?'<div class="notice">Il faut au moins 3 joueurs pour commencer. Partage le code ou le lien à tes potes.</div>':"")
+    +"</div>";
+
+  html+='<div class="card mt">';
+  html+='<h3 class="sect-title">'+ICONS.mix+"Thème des mots"+(isHost?"":" (choisi par l'hôte)")+"</h3>"
+    +themeChipsHtml(pub.theme,"set-theme",!isHost);
+  html+='<h3 class="sect-title">'+ICONS.text+"Mode d'indices"+(isHost?"":" (choisi par l'hôte)")+"</h3>"
+    +'<div class="mode-cards">'
+    +'<button class="mode-card'+(pub.mode==="texte"?" sel":"")+'" data-action="set-mode" data-v="texte"'+(isHost?"":" disabled")+">"
+    +ICONS.text+"<h3>Mode texte</h3><p>Chacun écrit son indice. Simple, silencieux, parfait en classe ou dans le bus.</p></button>"
+    +'<button class="mode-card'+(pub.mode==="vocal"?" sel":"")+'" data-action="set-mode" data-v="vocal"'+(isHost?"":" disabled")+">"
+    +ICONS.mic+"<h3>Mode vocal</h3><p>Appuie pour parler : ton indice vocal part en message court et tes potes l'entendent tout de suite.</p></button>"
+    +"</div>";
+  html+='<h3 class="sect-title">'+ICONS.clock+"Durée"+(isHost?"":" (choisie par l'hôte)")+"</h3>"
+    +toursChipsHtml(pub.tours,"set-tours",!isHost);
+  html+=micTestHtml();
+  html+="</div>";
+
+  html+='<div class="mt">';
+  if(isHost){
+    html+='<button class="btn green" data-action="start-game"'+(allReady?"":" disabled")+">"
+      +ICONS.play+(allReady?"Lancer la manche":"En attente des joueurs prêts ("+readyCount+"/"+act.length+")")
+      +"</button>";
+    if(act.length>=3&&!allReady)
+      html+='<p class="hint center mt">La manche démarre quand tout le monde a appuyé sur « Je suis prêt ».</p>';
+  }else if(myP){
+    html+=myP.ready
+      ?'<button class="btn white" data-action="ready-toggle">'+ICONS.check+"Tu es prêt — en attente de l'hôte</button>"
+      :'<button class="btn green" data-action="ready-toggle">'+ICONS.play+"Je suis prêt</button>";
+  }
+  html+='<div class="leave-row"><button class="link-btn" data-action="leave">Quitter le salon</button></div>';
+  html+="</div>";
+  root.innerHTML=html;
+}
+
+function stripHtml(){
+  return '<div class="strip">'+pub.players.map(function(p){
+    var cls="pchip";
+    var mini="";
+    if(pub.phase==="clue"&&pub.turnPid===p.id){cls+=" turn";mini='<span class="mini">à lui</span>'}
+    else if(pub.phase==="vote"&&pub.votedIds.indexOf(p.id)>=0){cls+=" done";mini='<span class="mini">a voté</span>'}
+    else if(pub.phase==="reveal"&&pub.seenIds.indexOf(p.id)>=0){cls+=" done";mini='<span class="mini">prêt</span>'}
+    if(p.gone||!p.connected){cls+=" off";mini='<span class="mini">absent</span>'}
+    return '<span class="'+cls+'">'+avaHtml(p)+esc(p.name)
+      +'<span class="score">'+p.score+" pt"+(p.score>1?"s":"")+"</span>"+mini+"</span>";
+  }).join("")+"</div>";
+}
+function cluesHtml(){
+  if(!pub.clues.length)return "";
+  var html='<h3 class="sect-title">'+ICONS.text+"Les indices</h3>";
+  var lastTour=0;
+  pub.clues.forEach(function(c,i){
+    if(pub.tours>1&&c.tour!==lastTour){
+      lastTour=c.tour;
+      html+='<p class="tour-label">Tour '+c.tour+"</p>";
+    }
+    var p=playerById(pub.players,c.pid);
+    if(!p)return;
+    var isNew=i===pub.clues.length-1&&pub.clues.length>lastClueCount;
+    html+='<div class="clue'+(isNew?" new":"")+'">'+avaHtml(p)+"<div>"
+      +'<div class="who">'+esc(p.name)+"</div>";
+    if(c.skipped)html+='<div class="what" style="opacity:.6">a passé son tour</div></div>';
+    else if(c.vid){
+      var ready=voiceStore[c.vid]&&voiceStore[c.vid].ready;
+      html+='<div class="what">Indice vocal</div></div>'
+        +'<button class="play" data-action="play-voice" data-vid="'+esc(c.vid)+'"'
+        +(ready?"":" disabled")+">"+ICONS.play
+        +(ready?"Écouter"+(c.dur?" · "+Math.max(1,Math.round(c.dur))+" s":""):"Chargement…")
+        +"</button>";
+    }else{
+      html+='<div class="what">« '+esc(c.text)+" »</div></div>";
+    }
+    html+="</div>";
+  });
+  return '<div class="clues">'+html+"</div>";
+}
+function gateHtml(actor,what){
+  return '<div class="card pop-in center">'
+    +'<div class="reveal-hero" style="padding:10px 0 4px"><div class="big-ava" style="background:'
+    +actor.color+'">'+esc(actor.name.charAt(0).toUpperCase())+"</div></div>"
+    +'<h2 class="panel-title">Passe le téléphone à '+esc(actor.name)+"</h2>"
+    +'<p class="panel-sub">'+what+" Les autres, on ne regarde pas l'écran !</p>"
+    +'<button class="btn" data-action="gate">'+ICONS.eye+"C'est moi, "+esc(actor.name)+"</button></div>";
+}
+function secretCardHtml(actor){
+  var imp=priv&&priv.role==="imposteur";
+  var front="";
+  if(!priv){
+    front='<div class="secret-face secret-front"><div class="spin"></div><p class="hint">Ton rôle arrive…</p></div>';
+  }else if(imp){
+    front='<div class="secret-face secret-front imp">'+ICONS.mask
+      +'<div class="role">Tu es l\'imposteur</div>'
+      +'<span class="theme-tag">Thème : '+esc(themeLabel(priv.theme))+"</span>"
+      +'<p style="font-weight:700;margin:0">Tu ne connais pas le mot. Écoute les indices des autres et bluffe comme si tu savais !</p></div>';
+  }else{
+    front='<div class="secret-face secret-front">'
+      +'<div class="role">Le mot secret est</div>'
+      +'<div class="word">'+esc(priv.word)+"</div>"
+      +'<span class="theme-tag">Thème : '+esc(themeLabel(priv.theme))+"</span>"
+      +'<p class="hint" style="margin:0">Donne un indice qui prouve que tu sais, sans aider l\'imposteur.</p></div>';
+  }
+  return '<div class="secret'+(ui.flipped?" flipped":"")+'" id="secretCard">'
+    +'<div class="secret-inner">'
+    +'<div class="secret-face secret-back" data-action="flip-secret" role="button" tabindex="0" aria-label="Révéler mon rôle">'
+    +ICONS.mask+'<div class="word" style="font-size:1.6rem">Ton rôle secret</div>'
+    +'<p style="font-weight:700;margin:0">Appuie pour le découvrir en privé</p></div>'
+    +front+"</div></div>";
+}
+function revealHtml(){
+  var actor=me();
+  if(!isLocal&&pub.seenIds.indexOf(myId)>=0){
+    var left=pub.players.filter(function(p){return !p.gone&&pub.seenIds.indexOf(p.id)<0});
+    return '<div class="card pop-in center"><h2 class="panel-title">C\'est noté !</h2>'
+      +'<p class="panel-sub">En attente de '+left.map(function(p){return esc(p.name)}).join(", ")
+      +'<span class="waiting-dots"></span></p><div class="spin"></div></div>';
+  }
+  if(isLocal&&actor&&ui.gateFor!==actor.id)
+    return gateHtml(actor,"C'est à "+esc(actor.name)+" de découvrir son rôle en secret.");
+  var html='<div class="card pop-in center">'
+    +'<h2 class="panel-title">'+(isLocal&&actor?esc(actor.name)+", à toi":"Découvre ton rôle")+"</h2>"
+    +'<p class="panel-sub">Personne d\'autre ne doit voir cet écran.</p>'
+    +secretCardHtml(actor);
+  if(ui.flipped&&priv)
+    html+='<button class="btn green" data-action="seen">'+ICONS.check+"J'ai vu, je cache et je suis prêt</button>";
+  html+="</div>";
+  return html;
+}
+function micClueHtml(){
+  var html='<div class="mic-zone">';
+  if(ui.micMsg)html+='<div class="notice err" style="text-align:left">'+esc(ui.micMsg)+"</div>";
+  if(!micSupported()){
+    html+='<div class="notice err" style="text-align:left">Le micro n\'est pas disponible sur cet appareil. Écris ton indice à la place, ça marche aussi.</div>';
+  }else if(micState!=="ok"){
+    html+='<p class="panel-sub">On va te demander l\'autorisation d\'utiliser le micro, juste pour ton indice vocal.</p>'
+      +'<button class="btn pink" data-action="mic-activate-clue">'+ICONS.mic+"Autoriser le micro</button>";
+  }else{
+    html+='<button class="mic-btn" id="micBtn" aria-label="Appuyer et maintenir pour parler">'+ICONS.mic+"</button>"
+      +'<p class="mic-hint" id="micHint">Appuie, maintiens, donne ton indice à voix haute</p>'
+      +'<p class="hint">8 secondes max. Relâche pour l\'envoyer : tes potes l\'entendent tout de suite.</p>'
+      +'<div class="rec-bar"><i id="recBarFill"></i></div>'
+      +'<div class="level-bar" style="max-width:340px;margin:10px auto 0"><i id="levelFill"></i></div>';
+  }
+  html+='<div><button class="link-btn" data-action="voice-text">Écrire mon indice à la place</button></div>';
+  html+="</div>";
+  return html;
+}
+function textClueHtml(fromVoice){
+  return '<label class="flabel" for="clueInput">Ton indice (un mot ou une courte phrase)</label>'
+    +'<input class="field mb" id="clueInput" maxlength="40" placeholder="Ex : ça se mange le matin" '
+    +'value="'+esc(ui.clueDraft)+'" autocomplete="off" />'
+    +'<button class="btn green" data-action="send-clue">'+ICONS.send+"Envoyer mon indice</button>"
+    +(fromVoice?'<div class="center"><button class="link-btn" data-action="voice-back">Revenir au micro</button></div>':"");
+}
+function clueHtml(){
+  var turn=playerById(pub.players,pub.turnPid);
+  var myTurn=isLocal||pub.turnPid===myId;
+  var html='<div class="card pop-in">';
+  html+=speakingHtml();
+  if(myTurn){
+    html+='<h2 class="panel-title">'+(isLocal&&turn?"À "+esc(turn.name)+" de donner un indice":"À toi de donner un indice")+"</h2>";
+    if(priv&&priv.role==="imposteur")
+      html+='<div class="notice">Tu es l\'imposteur. Thème : <b>'+esc(themeLabel(priv.theme))
+        +"</b>. Bluffe avec un indice crédible !</div>";
+    else if(priv&&priv.word)
+      html+='<p class="panel-sub">Mot secret : <b>'+esc(priv.word)+"</b>. Un indice clair pour les innocents, flou pour l'imposteur.</p>";
+    if(pub.mode==="vocal"&&!isLocal){
+      html+=ui.voiceText?textClueHtml(true):micClueHtml();
+    }else{
+      if(pub.mode==="vocal"&&isLocal)
+        html+='<p class="panel-sub">Dis ton indice à voix haute aux autres, puis écris-le ici pour le garder dans la liste.</p>';
+      html+=textClueHtml(false);
+    }
+  }else{
+    html+='<h2 class="panel-title">Au tour de '+esc(turn?turn.name:"…")+"</h2>"
+      +'<p class="panel-sub">'+(pub.mode==="vocal"
+        ?"Écoute bien son indice vocal, il arrivera tout seul dans tes oreilles."
+        :"Il ou elle écrit son indice. Réfléchis déjà à qui pourrait bluffer…")
+      +'<span class="waiting-dots"></span></p><div class="spin"></div>';
+  }
+  html+="</div>";
+  return html;
+}
+function voteHtml(){
+  var actor=me();
+  var voted=pub.votedIds.length;
+  var total=pub.players.filter(function(p){return !p.gone}).length;
+  if(!isLocal&&pub.votedIds.indexOf(myId)>=0){
+    return '<div class="card pop-in center"><h2 class="panel-title">Vote envoyé</h2>'
+      +'<p class="panel-sub">'+voted+"/"+total+" votes reçus. Les résultats arrivent quand tout le monde a voté"
+      +'<span class="waiting-dots"></span></p><div class="spin"></div></div>';
+  }
+  if(isLocal&&actor&&ui.gateFor!==actor.id)
+    return gateHtml(actor,"C'est à "+esc(actor.name)+" de voter en secret.");
+  var targets=pub.players.filter(function(p){
+    return !p.gone&&p.id!==actorId();
+  });
+  var html='<div class="card pop-in">'
+    +'<h2 class="panel-title">'+(isLocal&&actor?esc(actor.name)+", qui est l'imposteur ?":"Qui est l'imposteur ?")+"</h2>"
+    +'<p class="panel-sub">Vote en secret. '+voted+"/"+total+" votes reçus.</p>"
+    +'<div class="vote-grid">'+targets.map(function(p){
+        return '<button class="vote-card'+(ui.voteSel===p.id?" sel":"")
+          +'" data-action="vote-select" data-id="'+p.id+'">'+avaHtml(p)+esc(p.name)+"</button>";
+      }).join("")+"</div>"
+    +'<button class="btn red" data-action="vote-confirm"'+(ui.voteSel?"":" disabled")+">"
+    +ICONS.check+"Voter en secret</button></div>";
+  return html;
+}
+function guessHtml(){
+  var imp=playerById(pub.players,pub.guessPid);
+  var iAmImp=actorId()===pub.guessPid;
+  if(isLocal&&iAmImp&&ui.gateFor!==pub.guessPid&&imp)
+    return gateHtml(imp,"L'imposteur a été démasqué, mais il peut encore deviner le mot secret.");
+  if(iAmImp&&priv&&priv.options){
+    return '<div class="card pop-in"><h2 class="panel-title">Démasqué !</h2>'
+      +'<p class="panel-sub">Dernière chance : devine le mot secret parmi ces 4 propositions pour voler 2 points.</p>'
+      +'<div class="vote-grid">'+priv.options.map(function(w,i){
+          return '<button class="vote-card" data-action="guess" data-idx="'+i+'">'
+            +ICONS.question+esc(w)+"</button>";
+        }).join("")+"</div></div>";
+  }
+  return '<div class="card pop-in center"><h2 class="panel-title">Imposteur démasqué !</h2>'
+    +'<p class="panel-sub">C\'était <b>'+esc(imp?imp.name:"")+"</b>. Il ou elle tente de deviner le mot secret"
+    +'<span class="waiting-dots"></span></p><div class="spin"></div></div>';
+}
+function resultHtml(){
+  var r=pub.result;
+  if(!r)return "";
+  var imp=playerById(pub.players,r.impostorId);
+  var title,sub;
+  if(r.note==="imposteur-parti"){title="L'imposteur a quitté la partie";sub="La manche s'arrête là, sans points."}
+  else if(r.note==="pas-assez"){title="Manche interrompue";sub="Il ne restait pas assez de joueurs."}
+  else if(r.caught&&r.guessCorrect){title="Démasqué… mais il a deviné le mot !";sub="L'imposteur vole 2 points malgré le vote."}
+  else if(r.caught){title="Imposteur démasqué !";sub="Les innocents qui l'ont désigné gagnent 2 points."}
+  else{title="L'imposteur s'en sort !";sub="Il gagne 3 points. Ceux qui l'avaient flairé gagnent 1 point."}
+  var html='<div class="case '+(r.caught?"c-green":"c-pink")+' pop-in reveal-hero">'
+    +'<div class="big-ava" style="background:'+(imp?imp.color:"#fff")+'">'
+    +esc(imp?imp.name.charAt(0).toUpperCase():"?")+"</div>"
+    +"<h2>"+esc(title)+"</h2>"
+    +'<p class="word-line">L\'imposteur était <b>'+esc(imp?imp.name:"?")+"</b></p>"
+    +'<p class="word-line">Le mot secret : <b>'+esc(r.word)+"</b> · thème "+esc(themeLabel(r.theme))+"</p>"
+    +'<p class="hint" style="margin-top:10px">'+esc(sub)+"</p></div>";
+
+  var voteIds=Object.keys(r.votes);
+  if(voteIds.length){
+    html+='<div class="card mt"><h3 class="sect-title">'+ICONS.eye+"Les votes</h3>"
+      +voteIds.map(function(v){
+        var voter=playerById(pub.players,v),target=playerById(pub.players,r.votes[v]);
+        var pts=r.points[v]||0;
+        return '<div class="vote-line">'+avaHtml(voter||{name:"?",color:"#eee"})
+          +esc(voter?voter.name:"?")+' <span class="arrow">a voté</span> '
+          +esc(target?target.name:"?")
+          +(target&&target.id===r.impostorId?' <span class="tag" style="background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 9px;font-size:.76rem;font-weight:800">imposteur</span>':"")
+          +'<span class="pts'+(pts?"":" zero")+'">+'+pts+" pt"+(pts>1?"s":"")+"</span></div>";
+      }).join("")+"</div>";
+  }
+  var sorted=pub.players.slice().sort(function(a,b){return b.score-a.score});
+  html+='<div class="card mt"><h3 class="sect-title">'+ICONS.trophy+"Classement</h3>"
+    +sorted.map(function(p,i){
+      return '<div class="score-row'+(i===0?" first":"")+'"><span class="rank">'+(i+1)+"</span>"
+        +avaHtml(p)+esc(p.name)+(i===0?ICONS.crown:"")
+        +'<span class="total">'+p.score+" pt"+(p.score>1?"s":"")+"</span></div>";
+    }).join("")+"</div>";
+
+  html+='<div class="mt">';
+  if(isHost||isLocal){
+    html+='<div class="btnrow">'
+      +'<button class="btn green" data-action="next-round">'+ICONS.refresh+"Manche suivante</button>"
+      +(isLocal?"":'<button class="btn white" data-action="to-lobby">'+ICONS.users+"Retour au salon</button>")
+      +"</div>";
+  }else{
+    html+='<p class="hint center">En attente de l\'hôte pour la suite<span class="waiting-dots"></span></p>';
+  }
+  html+="</div>";
+  return html;
+}
+function hostControlsHtml(){
+  if(!isHost&&!isLocal)return "";
+  if(pub.phase==="result"||pub.phase==="lobby")return "";
+  var btns="";
+  if(pub.phase==="reveal")
+    btns+='<button class="btn white small" data-action="host-force-clues">'+ICONS.play+"Commencer les indices</button>";
+  if(pub.phase==="clue"){
+    btns+='<button class="btn white small" data-action="host-skip">'+ICONS.clock+"Passer ce tour</button>";
+    btns+='<button class="btn white small" data-action="host-force-vote">'+ICONS.eye+"Passer au vote</button>";
+  }
+  if(pub.phase==="vote")
+    btns+='<button class="btn white small" data-action="host-force-result">'+ICONS.trophy+"Révéler les votes</button>";
+  if(pub.phase==="guess")
+    btns+='<button class="btn white small" data-action="host-force-result">'+ICONS.trophy+"Terminer sans devinette</button>";
+  if(!btns)return "";
+  return '<div class="host-controls">'+btns+"</div>"
+    +'<p class="hint center" style="margin-top:8px">Contrôles de l\'hôte, au cas où un joueur est bloqué ou déconnecté.</p>';
+}
+function renderGame(){
+  var root=$("#gameRoot");
+  if(!pub){root.innerHTML="";return}
+  var html='<div class="game-top">'
+    +'<span class="pill">'+ICONS.trophy+"Manche "+pub.round+"</span>"
+    +'<span class="pill">'+(pub.roundTheme?ICONS[THEMES[pub.roundTheme].icon]:ICONS.mix)
+    +esc(themeLabel(pub.roundTheme||pub.theme))+"</span>"
+    +'<span class="pill">'+(pub.mode==="vocal"?ICONS.mic:ICONS.text)
+    +(pub.mode==="vocal"?"Indices vocaux":"Indices écrits")+"</span>"
+    +(pub.phase==="clue"&&pub.tours>1
+      ?'<span class="pill">'+ICONS.clock+"Tour "+pub.tour+"/"+pub.tours+"</span>":"")
+    +(isLocal?'<span class="pill">'+ICONS.users+"Même téléphone</span>"
+             :'<span class="pill">'+ICONS.users+"Salon "+esc(salonCode)+"</span>")
+    +"</div>";
+  if(connLost)
+    html+='<div class="notice err">Connexion perdue avec l\'hôte. On réessaie automatiquement, garde cette page ouverte.</div>';
+  else if(isOffline()&&!isLocal)
+    html+='<div class="notice err">Tu es hors ligne. La partie reprendra dès que la connexion revient.</div>';
+  html+=stripHtml();
+  if(pub.phase==="reveal")html+=revealHtml();
+  else if(pub.phase==="clue")html+=clueHtml();
+  else if(pub.phase==="vote")html+=voteHtml();
+  else if(pub.phase==="guess")html+=guessHtml();
+  else if(pub.phase==="result")html+=resultHtml();
+  if(pub.phase!=="reveal")html+=cluesHtml();
+  html+=hostControlsHtml();
+  html+='<div class="leave-row"><button class="link-btn" data-action="leave">'
+    +(isLocal?"Arrêter la partie":"Quitter la partie")+"</button></div>";
+  root.innerHTML=html;
+  lastClueCount=pub.clues.length;
+}
+
+/* ================================================================
+   ENREGISTREMENT VOCAL (appuyer pour parler)
+   ================================================================ */
+function beginRecord(){
+  if(recording)return;
+  audio();
+  ensureMic().then(function(ok){
+    if(!ok){
+      ui.micMsg=micState==="denied"
+        ?"Micro refusé. Autorise le micro dans les réglages de ton navigateur, ou écris ton indice ci-dessous."
+        :"Micro indisponible sur cet appareil. Écris ton indice à la place.";
+      ui.voiceText=true;render();SFX.error();vibe(80);
+      return;
+    }
+    var mime=pickMime();
+    try{
+      recorder=new MediaRecorder(micStream,mime?{mimeType:mime,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});
+    }catch(e){
+      try{recorder=new MediaRecorder(micStream)}catch(e2){
+        ui.micMsg="Enregistrement impossible sur cet appareil. Écris ton indice à la place.";
+        ui.voiceText=true;render();return;
+      }
+    }
+    recChunks=[];recCancelled=false;recording=true;recStartAt=Date.now();
+    recorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)recChunks.push(ev.data)};
+    recorder.onstop=onRecordStop;
+    recorder.start(200);
+    SFX.recStart();vibe(60);
+    if(!isLocal&&topic)relayPublish(topic,{t:"speaking"},"*",false);
+    var btn=$("#micBtn"),hint=$("#micHint");
+    if(btn)btn.classList.add("rec");
+    if(hint)hint.textContent="Je t'écoute… relâche pour envoyer";
+    startLevelMeter($("#levelFill"));
+    var bar=$("#recBarFill");
+    timers.recTick=setInterval(function(){
+      var elapsed=Date.now()-recStartAt;
+      if(bar)bar.style.width=Math.min(100,elapsed/VOICE_MAX_MS*100)+"%";
+      if(elapsed>=VOICE_MAX_MS)endRecord(false);
+    },90);
+  });
+}
+function endRecord(cancel){
+  if(!recording||!recorder)return;
+  recCancelled=!!cancel;
+  if(timers.recTick){clearInterval(timers.recTick);delete timers.recTick}
+  stopLevelMeter();
+  var btn=$("#micBtn");
+  if(btn)btn.classList.remove("rec");
+  try{recorder.stop()}catch(e){recording=false}
+}
+function onRecordStop(){
+  var durMs=Date.now()-recStartAt;
+  recording=false;
+  var hint=$("#micHint");
+  if(recCancelled||durMs<450){
+    if(hint)hint.textContent="Trop court : appuie, maintiens, parle, puis relâche";
+    SFX.error();vibe(50);
+    if(renderPending){renderPending=false;render()}
+    return;
+  }
+  SFX.recStop();vibe(50);
+  if(hint)hint.textContent="Envoi de ton indice vocal…";
+  var blob=new Blob(recChunks,{type:recorder&&recorder.mimeType?recorder.mimeType:"audio/webm"});
+  encodeVoiceBlob(blob).then(function(enc){
+    sendVoiceClue({fmt:"adpcm",count:enc.count,dur:enc.dur,b64:bytesToB64(enc.bytes)},enc.buffer);
+  }).catch(function(){
+    /* repli : envoyer le format natif, les autres essaieront de le lire */
+    blob.arrayBuffer().then(function(ab){
+      var bytes=new Uint8Array(ab);
+      var ctx=audio();
+      var silent=ctx?ctx.createBuffer(1,VOICE_RATE/10,VOICE_RATE):null;
+      sendVoiceClue({fmt:"raw",count:0,dur:durMs/1000,b64:bytesToB64(bytes)},silent);
+    }).catch(function(){
+      toast("L'indice vocal n'a pas pu être envoyé. Écris-le à la place.",4500);
+      ui.voiceText=true;render();
+    });
+  }).then(function(){
+    if(renderPending){renderPending=false;render()}
+  });
+}
+
+/* ================================================================
+   ACTIONS (délégation de clics)
+   ================================================================ */
+function copyText(text,okMsg){
+  function done(){toast(okMsg);SFX.ready();vibe(40)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}
+    catch(e){toast("Copie impossible ici. Lien : "+text,7000)}
+    document.body.removeChild(ta);
+  }
+}
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest("[data-action]");
+  if(ev.target.closest("[data-back]")){
+    SFX.click();vibe(20);setScreen("home");return;
+  }
+  if(!el)return;
+  var action=el.getAttribute("data-action");
+  audio();
+  switch(action){
+    case "copy-link":
+      copyText(shareLink(),"Lien d'invitation copié. Envoie-le à tes potes !");
+      break;
+    case "share-link": {
+      var text="Rejoins mon salon Imposteur entre potes avec le code "+salonCode+" : "+shareLink();
+      if(navigator.share){
+        navigator.share({title:"Imposteur entre potes",text:text,url:shareLink()})
+          .catch(function(){});
+      }else copyText(text,"Invitation copiée. Colle-la à tes potes !");
+      SFX.click();
+      break;
+    }
+    case "set-theme":
+      if(isHost&&S&&S.phase==="lobby"){S.theme=el.getAttribute("data-v");SFX.click();vibe(25);hostMutated()}
+      break;
+    case "set-mode":
+      if(isHost&&S&&S.phase==="lobby"){
+        S.mode=el.getAttribute("data-v");SFX.click();vibe(25);
+        if(S.mode!=="vocal"){voiceTestOn=false;stopLevelMeter()}
+        hostMutated();
+      }
+      break;
+    case "set-tours":
+      if(isHost&&S&&S.phase==="lobby"){S.tours=parseInt(el.getAttribute("data-v"),10);SFX.click();vibe(25);hostMutated()}
+      break;
+    case "ready-toggle": {
+      var myP=pub?playerById(pub.players,myId):null;
+      if(myP)doReady(!myP.ready);
+      break;
+    }
+    case "start-game":
+      if(isHost&&S){
+        voiceTestOn=false;stopLevelMeter();
+        if(startRound()){setScreen("game");render();SFX.pop();vibe([60,40,90])}
+      }
+      break;
+    case "kick": {
+      var pid=el.getAttribute("data-id");
+      if(isHost&&S&&S.phase==="lobby"){
+        relayPublish(topic,{t:"kicked"},pid,true);
+        S.players=S.players.filter(function(p){return p.id!==pid});
+        SFX.error();hostMutated();
+      }
+      break;
+    }
+    case "leave": leaveSalon(false); break;
+    case "mic-activate":
+      audio();
+      ensureMic().then(function(ok){
+        if(ok){
+          voiceTestOn=true;SFX.ready();vibe(50);render();
+          startLevelMeter($("#testLevelFill"));
+        }else{
+          SFX.error();vibe(80);render();
+          toast(micState==="denied"
+            ?"Micro refusé. Tu pourras écrire tes indices pendant la partie."
+            :"Micro indisponible sur cet appareil. Tu écriras tes indices.",5000);
+        }
+      });
+      break;
+    case "mic-test-stop":
+      voiceTestOn=false;stopLevelMeter();SFX.ready();render();
+      break;
+    case "mic-activate-clue":
+      audio();
+      ensureMic().then(function(ok){
+        if(ok){ui.micMsg="";SFX.ready();vibe(50)}
+        else{
+          ui.micMsg=micState==="denied"
+            ?"Micro refusé. Autorise le micro dans les réglages de ton navigateur, ou écris ton indice ci-dessous."
+            :"Micro indisponible sur cet appareil. Écris ton indice à la place.";
+          ui.voiceText=true;SFX.error();vibe(80);
+        }
+        render();
+      });
+      break;
+    case "flip-secret":
+      if(!ui.flipped){ui.flipped=true;SFX.pop();vibe(60);render()}
+      break;
+    case "gate":
+      ui.gateFor=actorId();SFX.click();vibe(30);render();
+      break;
+    case "seen": doSeen(); break;
+    case "send-clue": {
+      var input=$("#clueInput");
+      if(input)doClueText(input.value);
+      break;
+    }
+    case "voice-text":
+      ui.voiceText=true;SFX.click();render();
+      var ci=$("#clueInput");if(ci)ci.focus();
+      break;
+    case "voice-back":
+      ui.voiceText=false;ui.micMsg="";SFX.click();render();
+      break;
+    case "play-voice": {
+      var vid=el.getAttribute("data-vid");
+      if(!playVoice(vid))toast("Ce message vocal charge encore…",3000);
+      else vibe(30);
+      break;
+    }
+    case "vote-select":
+      ui.voteSel=el.getAttribute("data-id");SFX.click();vibe(35);render();
+      break;
+    case "vote-confirm":
+      if(ui.voteSel)doVote(ui.voteSel);
+      break;
+    case "guess": {
+      var idx=parseInt(el.getAttribute("data-idx"),10);
+      if(priv&&priv.options&&priv.options[idx])doGuess(priv.options[idx]);
+      break;
+    }
+    case "host-skip":
+      if(S&&S.phase==="clue"){
+        applyClue(S.order[S.turnIdx],{skipped:true});
+        SFX.click();
+      }
+      break;
+    case "host-force-clues":
+      if(S&&S.phase==="reveal"){S.phase="clue";S.turnIdx=0;skipGoneTurns();SFX.click();hostMutated()}
+      break;
+    case "host-force-vote":
+      if(S&&S.phase==="clue"){S.phase="vote";SFX.vote();hostMutated()}
+      break;
+    case "host-force-result":
+      if(S&&S.phase==="vote")finishVotes();
+      else if(S&&S.phase==="guess")computeResult(false,null);
+      break;
+    case "next-round":
+      if(S){ui.flipped=false;if(startRound()){setScreen("game");render();SFX.pop();vibe(60)}}
+      break;
+    case "to-lobby":
+      if(S){backToLobby();setScreen("lobby");render();SFX.click()}
+      break;
+  }
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"&&ev.target&&ev.target.id==="clueInput"){
+    ev.preventDefault();doClueText(ev.target.value);
+  }
+  if((ev.key==="Enter"||ev.key===" ")&&ev.target&&ev.target.getAttribute
+     &&ev.target.getAttribute("data-action")==="flip-secret"){
+    ev.preventDefault();
+    if(!ui.flipped){ui.flipped=true;SFX.pop();render()}
+  }
+});
+/* appuyer pour parler : maintien du bouton micro */
+document.addEventListener("pointerdown",function(ev){
+  if(ev.target.closest&&ev.target.closest("#micBtn")){
+    ev.preventDefault();beginRecord();
+  }
+});
+document.addEventListener("pointerup",function(){
+  if(recording)endRecord(false);
+});
+document.addEventListener("pointercancel",function(){
+  if(recording)endRecord(true);
+});
+document.addEventListener("contextmenu",function(ev){
+  if(ev.target.closest&&ev.target.closest("#micBtn"))ev.preventDefault();
+});
+
+/* ================================================================
+   PRÉPARATION MÊME TÉLÉPHONE
+   ================================================================ */
+var localNames=["","","",""];
+function renderLocalSetup(){
+  var box=$("#localNames");
+  box.innerHTML=localNames.map(function(n,i){
+    return '<div class="row"><input class="field local-name" maxlength="14" '
+      +'placeholder="Joueur '+(i+1)+'" value="'+esc(n)+'" autocomplete="off" />'
+      +(localNames.length>3
+        ?'<button class="del" data-del="'+i+'" aria-label="Retirer ce joueur">'+ICONS.x+"</button>":"")
+      +"</div>";
+  }).join("");
+  $$(".local-name").forEach(function(input,i){
+    input.addEventListener("input",function(){localNames[i]=input.value});
+  });
+  $$("[data-del]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      localNames.splice(parseInt(btn.getAttribute("data-del"),10),1);
+      SFX.click();renderLocalSetup();
+    });
+  });
+  $("#btnAddPlayer").disabled=localNames.length>=8;
+  $("#localThemes").innerHTML=themeChipsHtml(localCfg.theme,"local-theme",false)
+    .replace(/^<div class="chips">/,"").replace(/<\/div>$/,"");
+  $("#localTours").innerHTML=toursChipsHtml(localCfg.tours,"local-tours",false)
+    .replace(/^<div class="chips">/,"").replace(/<\/div>$/,"");
+  $$('[data-action="local-theme"]').forEach(function(chip){
+    chip.addEventListener("click",function(){
+      localCfg.theme=chip.getAttribute("data-v");SFX.click();vibe(25);renderLocalSetup();
+    });
+  });
+  $$('[data-action="local-tours"]').forEach(function(chip){
+    chip.addEventListener("click",function(){
+      localCfg.tours=parseInt(chip.getAttribute("data-v"),10);SFX.click();vibe(25);renderLocalSetup();
+    });
+  });
+}
+
+/* ================================================================
+   RÉGLAGES, INCLINAISON, DÉMARRAGE
+   ================================================================ */
+function renderToggles(){
+  var s=$("#tglSound"),v=$("#tglVibe"),l=$("#tglLight");
+  s.innerHTML=ICONS.sound+"Son";s.setAttribute("aria-pressed",setSound?"true":"false");
+  v.innerHTML=ICONS.vibe+"Vibrations";v.setAttribute("aria-pressed",setVibe?"true":"false");
+  l.innerHTML=ICONS.leaf+"Léger";l.setAttribute("aria-pressed",setLight?"true":"false");
+  document.body.classList.toggle("light",setLight);
+}
+$("#tglSound").addEventListener("click",function(){
+  setSound=!setSound;renderToggles();
+  if(setSound)SFX.ready();
+  toast(setSound?"Son activé":"Son coupé",1800);
+});
+$("#tglVibe").addEventListener("click",function(){
+  setVibe=!setVibe;renderToggles();vibe(70);
+  toast(setVibe?"Vibrations activées":"Vibrations coupées",1800);
+});
+$("#tglLight").addEventListener("click",function(){
+  setLight=!setLight;renderToggles();SFX.click();
+  toast(setLight?"Mode léger : animations réduites":"Mode léger coupé",2200);
+});
+/* cases qui s'inclinent au curseur, comme sur Mon Univers */
+$$(".tilt").forEach(function(card){
+  card.addEventListener("pointermove",function(ev){
+    if(setLight||ev.pointerType!=="mouse")return;
+    var r=card.getBoundingClientRect();
+    var x=(ev.clientX-r.left)/r.width-0.5;
+    var y=(ev.clientY-r.top)/r.height-0.5;
+    card.style.transform="perspective(800px) rotateX("+(-y*5)+"deg) rotateY("+(x*5)+"deg)";
+  });
+  card.addEventListener("pointerleave",function(){card.style.transform=""});
+});
+
+function readName(){
+  var input=$("#nameInput");
+  var name=input.value.trim().slice(0,14);
+  if(name.length<2){
+    input.classList.remove("shake");void input.offsetWidth;
+    input.classList.add("shake");input.focus();
+    toast("Mets ton prénom d'abord (2 lettres minimum).",3600);
+    SFX.error();vibe(80);
+    return null;
+  }
+  return name;
+}
+$("#btnCreate").innerHTML=ICONS.users+"Créer mon salon";
+$("#btnJoin").innerHTML=ICONS.play+"Rejoindre la partie";
+$("#btnLocal").innerHTML=ICONS.play+"Jouer sur ce téléphone";
+$("#btnAddPlayer").innerHTML=ICONS.plus+"Ajouter un joueur";
+$("#localThemeTitle").innerHTML=ICONS.mix+"Thème des mots";
+$("#localToursTitle").innerHTML=ICONS.clock+"Durée";
+
+$("#btnCreate").addEventListener("click",function(){
+  audio();
+  var name=readName();if(!name)return;
+  if(isOffline()){
+    toast("Tu es hors ligne : impossible de créer un salon en ligne. Le mode même téléphone marche sans connexion.",5600);
+    SFX.error();vibe(80);return;
+  }
+  createSalon(name);
+});
+$("#btnJoin").addEventListener("click",function(){
+  audio();
+  var name=readName();if(!name)return;
+  var codeInput=$("#codeInput");
+  var code=codeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==5){
+    codeInput.classList.remove("shake");void codeInput.offsetWidth;
+    codeInput.classList.add("shake");codeInput.focus();
+    toast("Le code du salon fait 5 caractères, comme ABC12.",4000);
+    SFX.error();vibe(80);return;
+  }
+  if(isOffline()){
+    toast("Tu es hors ligne : impossible de rejoindre un salon en ligne. Le mode même téléphone marche sans connexion.",5600);
+    SFX.error();vibe(80);return;
+  }
+  joinSalon(name,code);
+});
+$("#codeInput").addEventListener("input",function(){
+  this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
+});
+$("#nameInput").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){
+    if($("#codeInput").value.trim().length===5)$("#btnJoin").click();
+    else $("#btnCreate").click();
+  }
+});
+$("#codeInput").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter")$("#btnJoin").click();
+});
+$("#btnLocal").addEventListener("click",function(){
+  audio();SFX.click();vibe(30);
+  renderLocalSetup();setScreen("local");
+});
+$("#btnAddPlayer").addEventListener("click",function(){
+  if(localNames.length<8){localNames.push("");SFX.pop();renderLocalSetup();
+    var inputs=$$(".local-name");inputs[inputs.length-1].focus()}
+});
+$("#btnStartLocal").innerHTML=ICONS.play+"Commencer la partie";
+$("#btnStartLocal").addEventListener("click",function(){
+  audio();
+  var names=localNames.map(function(n,i){
+    return n.trim().slice(0,14)||("Joueur "+(i+1));
+  });
+  /* prénoms uniques pour s'y retrouver */
+  var seen={};
+  names=names.map(function(n){
+    var base=n,k=2;
+    while(seen[norm(n)]){n=base+" "+k;k++}
+    seen[norm(n)]=true;return n;
+  });
+  SFX.pop();vibe([60,40,90]);
+  startLocal(names);
+});
+
+/* lien d'invitation ?salon=CODE */
+(function(){
+  try{
+    var params=new URLSearchParams(window.location.search);
+    var code=(params.get("salon")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
+    if(code.length===5){
+      $("#codeInput").value=code;
+      $("#joinHint").textContent="Tu as été invité dans le salon "+code+". Mets ton prénom en haut, puis appuie sur Rejoindre.";
+      setTimeout(function(){$("#nameInput").focus()},350);
+    }
+  }catch(e){}
+})();
+
+renderToggles();
+relayEnsure();
+updateNetStatus();
+setInterval(updateNetStatus,5000);
+</script>
+</body>
+</html>
