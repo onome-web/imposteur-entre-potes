@@ -18,7 +18,10 @@
   --r:22px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,svg{max-width:100%}
+button{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--violet-d);outline-offset:3px}
 body{
   margin:0; color:var(--ink); font-family:"Archivo",system-ui,sans-serif;
   background:#f2efff; min-height:100dvh; overflow-x:hidden;
@@ -47,7 +50,9 @@ input{font-family:inherit}
 body.light .blob{animation:none}
 body.light .bg::after{display:none}
 
-.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+.wrap{width:min(1180px,100%);margin:0 auto;padding:0 clamp(12px,3vw,28px)}
+/* les écrans de partie restent lisibles sur grand écran, l'accueil utilise la largeur */
+#scr-local,#scr-bots,#scr-lobby,#scr-game{max-width:920px;margin-inline:auto}
 
 /* barre du haut : statut + réglages */
 .topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -339,28 +344,137 @@ body.light .spin{animation-duration:1.6s}
 .center{text-align:center}
 .mt{margin-top:16px}.mb{margin-bottom:16px}
 
+/* ---------- grand écran : on profite de la place ---------- */
+@media (min-width:1024px){
+  body{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+  .topbar{margin-bottom:20px}
+  .hero{gap:28px;padding:30px 34px;margin-bottom:22px}
+  .hero h1{font-size:3.6rem}
+  .hero p{font-size:1.14rem;max-width:46ch}
+  .hero .mask{width:172px;margin-left:auto}
+  .home-grid{gap:22px}
+  .home-grid .case{padding:24px;display:flex;flex-direction:column}
+  .home-grid .case .btn{margin-top:auto}
+  .case h2{font-size:1.6rem}
+  .steps{gap:18px;margin-top:22px}
+  .step{padding:20px}
+  .card{padding:26px}
+  .vote-grid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+  .players{gap:12px}
+  .clues{gap:12px}
+}
+/* survol seulement là où il existe vraiment (souris), pas au doigt */
+@media (hover:hover) and (pointer:fine){
+  .chip:hover,.mode-card:hover,.vote-card:hover{filter:brightness(1.04)}
+  .tgl:hover{background:var(--lav)}
+}
+/* ---------- tablette / petit PC ---------- */
+@media (max-width:900px){
+  .steps{grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .step{padding:13px}
+  .step p{font-size:.86rem}
+}
+/* ---------- téléphone ---------- */
 @media (max-width:680px){
-  .home-grid{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr}
+  body{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  .wrap{padding-inline:12px}
+  .topbar{flex-wrap:nowrap;gap:7px;margin-bottom:11px}
+  .status{flex:1;min-width:0;padding:7px 11px;font-size:.8rem}
+  #netText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar .spacer{display:none}
+  .tgl{flex:none;min-width:44px;min-height:44px;justify-content:center;padding:8px 11px;font-size:0;gap:0}
+  .tgl svg{width:20px;height:20px}
+  .home-grid{grid-template-columns:1fr;gap:14px}
+  .steps{grid-template-columns:1fr;gap:11px;margin-top:14px}
+  .step{display:grid;grid-template-columns:38px 1fr;column-gap:11px;align-items:start;padding:14px}
+  .step .num{grid-row:1/3;margin:0}
+  .step h3{margin:4px 0 3px}
   .mode-cards{grid-template-columns:1fr}
-  .hero{flex-direction:column;text-align:center}
-  .hero p{margin-left:auto;margin-right:auto}
-  .card,.case{padding:17px}
+  .hero{gap:12px;padding:18px;margin-bottom:14px;align-items:center}
+  .hero h1{font-size:clamp(1.75rem,8.4vw,2.35rem)}
+  .hero p{font-size:.98rem;margin-top:8px}
+  .hero .mask{width:clamp(74px,22vw,96px)}
+  .card,.case{padding:16px;border-radius:19px}
+  .case h2{font-size:1.32rem}
+  .btn{min-height:54px;font-size:1rem;padding:12px 14px}
+  .btnrow{gap:10px}
+  .btnrow .btn,.host-controls .btn{min-width:min(150px,100%)}
+  .field{min-height:54px;font-size:1.05rem}
+  .field.code{font-size:1.3rem;letter-spacing:.28em}
+  .code-big{font-size:clamp(2.1rem,13vw,3.2rem);letter-spacing:.2em}
+  .prow{gap:9px;padding:9px 11px;flex-wrap:wrap}
+  .prow .ava{width:38px;height:38px}
+  .prow .pname{flex:1 1 110px}
+  .prow .kick{width:44px;height:44px}
+  .chip{min-height:48px;padding:10px 14px}
+  .pchip{padding:4px 11px 4px 5px;font-size:.88rem}
+  .secret-face{min-height:205px;padding:24px 16px}
+  .clue{gap:10px;padding:10px 12px;flex-wrap:wrap}
+  .clue>div{min-width:0;flex:1 1 140px}
+  .clue .play{margin-left:50px;min-height:48px}
+  .mic-btn{width:112px;height:112px}
+  .vote-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .vote-card{min-height:108px;padding:15px 8px;font-size:1rem;overflow-wrap:anywhere}
+  .vote-card .ava{width:48px;height:48px}
+  .local-names .row{gap:8px}
+  .local-names .row .field{min-width:0}
+  .local-names .del{width:52px}
+  .vote-line{gap:7px}
+  .toast{width:calc(100vw - 24px)}
+  .blob.b1{width:78px;height:78px}.blob.b2{width:62px;height:62px}
+  .blob.b3{width:52px;height:52px}.blob.b4{width:70px;height:70px}
+}
+/* très petit téléphone */
+@media (max-width:380px){
+  .hero{flex-direction:column;text-align:center;gap:8px}
+  .hero p{margin-inline:auto}
+  .hero .mask{width:82px}
   .vote-grid{grid-template-columns:1fr 1fr}
+  .clue .play{margin-left:0;width:100%;justify-content:center}
+  .btn{font-size:.96rem}
+}
+/* téléphone en paysage : moins de hauteur perdue */
+@media (max-height:500px) and (orientation:landscape){
+  .hero{padding:14px 20px}
+  .hero .mask{width:84px}
+  .hero h1{font-size:2rem}
+  .secret-face{min-height:170px;padding:18px}
+  .mic-btn{width:92px;height:92px}
+  .mic-btn svg{width:42px;height:42px}
 }
 @media (prefers-reduced-motion:reduce){
   .blob,.hero .mask,.pchip.turn,.bars i,.reveal-hero .big-ava{animation:none}
 }
 </style>
 </head>
-<body class="light">
+<body>
+<script>
+/* Mode réduit automatique : seulement si l'appareil n'est pas assez
+   puissant. Détection avant le premier affichage pour éviter un flash
+   d'animations sur un appareil faible ; sinon, mode complet comme avant.
+   La fluidité réelle est ensuite surveillée dans le script principal. */
+(function(){
+  try{
+    var reason=null;
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)reason="motion";
+    else if(navigator.deviceMemory&&navigator.deviceMemory<=2)reason="weak";
+    else if(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)reason="weak";
+    else if(navigator.connection&&navigator.connection.saveData)reason="weak";
+    if(reason){
+      document.body.classList.add("light");
+      window.__autoLight=true;
+      window.__autoLightReason=reason;
+    }
+  }catch(e){}
+})();
+</script>
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i></div>
 <div class="wrap">
   <div class="topbar">
     <span class="status" id="netStatus"><span class="dot pulse"></span><span id="netText">Connexion…</span></span>
     <span class="spacer"></span>
-    <button class="tgl" id="tglSound" aria-pressed="true"></button>
-    <button class="tgl" id="tglVibe" aria-pressed="true"></button>
+    <button class="tgl" id="tglSound" aria-pressed="true" aria-label="Son"></button>
+    <button class="tgl" id="tglVibe" aria-pressed="true" aria-label="Vibrations"></button>
   </div>
 
   <!-- ACCUEIL -->
@@ -536,8 +650,14 @@ var THEMES={
 };
 var PLAYER_COLORS=["#ffc93c","#ff6b9d","#3db9f2","#2fd08c","#ff8a3d","#b79cff","#ff5a5a","#7ee0d2"];
 
-/* ---------- réglages son / vibrations / léger ---------- */
-var setSound=true,setVibe=true,setLight=true; /* mode léger toujours actif, sans bouton */
+/* ---------- réglages son / vibrations / mode réduit automatique ---------- */
+/* Pas de bouton : le mode réduit ne s'active que si l'appareil n'est pas
+   assez puissant (détection au démarrage + fluidité mesurée ci-dessous).
+   Sur un appareil assez puissant, tout reste comme avant : animations,
+   inclinaison des cases, confettis. */
+var setSound=true,setVibe=true;
+var setLight=!!window.__autoLight;
+var autoLightReason=window.__autoLightReason||null;
 var actx=null,masterGain=null;
 function audio(){
   if(!actx){
@@ -599,6 +719,57 @@ function confetti(){
     box.appendChild(p);
   }
   setTimeout(function(){box.innerHTML=""},4800);
+}
+
+/* ---------- mode réduit automatique selon la puissance ---------- */
+function applyLightMode(on,notify){
+  setLight=!!on;
+  document.body.classList.toggle("light",setLight);
+  if(setLight){
+    $$(".tilt").forEach(function(card){card.style.transform=""});
+    var box=$("#confetti");if(box)box.innerHTML="";
+    if(notify)toast("Mode réduit activé automatiquement : ton appareil n'est pas assez puissant pour toutes les animations, le jeu reste fluide.",5600);
+  }
+}
+/* Surveillance de la fluidité réelle : si l'appareil rame durablement
+   avec les animations (moins de 30 images/seconde sur deux fenêtres de
+   2 secondes d'affilée), on bascule en mode réduit. Un simple hoquet
+   (connexion, chargement) ne suffit pas, et un retour d'onglet en
+   arrière-plan est ignoré. Sur un appareil fluide, rien ne change. */
+var fpsMonitor={frames:0,last:0,windowStart:0,badWindows:0,started:false};
+function fpsTick(now){
+  if(setLight)return;
+  if(document.hidden){
+    fpsMonitor.frames=0;fpsMonitor.last=0;fpsMonitor.windowStart=0;
+    requestAnimationFrame(fpsTick);return;
+  }
+  if(!fpsMonitor.last){
+    fpsMonitor.last=now;fpsMonitor.windowStart=now;
+    requestAnimationFrame(fpsTick);return;
+  }
+  var delta=now-fpsMonitor.last;
+  fpsMonitor.last=now;
+  if(delta>250){
+    /* pause longue (onglet masqué, appareil endormi) : on repart propre */
+    fpsMonitor.frames=0;fpsMonitor.windowStart=now;
+  }else{
+    fpsMonitor.frames++;
+  }
+  var elapsed=now-fpsMonitor.windowStart;
+  if(elapsed>=2000){
+    var fps=fpsMonitor.frames*1000/elapsed;
+    if(fps<30)fpsMonitor.badWindows++;
+    else fpsMonitor.badWindows=0;
+    fpsMonitor.frames=0;fpsMonitor.windowStart=now;
+    if(fpsMonitor.badWindows>=2){applyLightMode(true,true);return}
+  }
+  requestAnimationFrame(fpsTick);
+}
+function startFpsMonitor(){
+  if(setLight||fpsMonitor.started||!window.requestAnimationFrame)return;
+  fpsMonitor.started=true;
+  /* laisser la page se poser (polices, connexion) avant de mesurer */
+  setTimeout(function(){if(!setLight)requestAnimationFrame(fpsTick)},900);
 }
 
 /* ---------- statut réseau ---------- */
@@ -2988,7 +3159,7 @@ function renderToggles(){
   var s=$("#tglSound"),v=$("#tglVibe");
   s.innerHTML=ICONS.sound+"Son";s.setAttribute("aria-pressed",setSound?"true":"false");
   v.innerHTML=ICONS.vibe+"Vibrations";v.setAttribute("aria-pressed",setVibe?"true":"false");
-  document.body.classList.add("light");
+  document.body.classList.toggle("light",setLight);
 }
 $("#tglSound").addEventListener("click",function(){
   setSound=!setSound;renderToggles();
@@ -3136,6 +3307,17 @@ $("#btnStartLocal").addEventListener("click",function(){
 })();
 
 renderToggles();
+if(setLight){
+  /* appareil détecté pas assez puissant dès le démarrage : on prévient */
+  setTimeout(function(){
+    toast(autoLightReason==="motion"
+      ?"Mode réduit activé automatiquement : les animations sont réduites sur ton appareil."
+      :"Mode réduit activé automatiquement : ton appareil n'est pas assez puissant pour toutes les animations, le jeu reste fluide.",5600);
+  },700);
+}else{
+  /* appareil assez puissant : mode complet comme avant, sous surveillance */
+  startFpsMonitor();
+}
 relayEnsure();
 updateNetStatus();
 setInterval(updateNetStatus,5000);
