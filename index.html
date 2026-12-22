@@ -155,6 +155,12 @@ body.light .hero .mask{animation:none}
 .prow .tag.wait{background:#eeeaf8;color:#6d6884}
 .prow .tag.host{background:var(--yellow)}
 .prow .tag.off{background:#ffd9d9;color:#8c2b2b}
+.prow .tag.bot{background:var(--blue)}
+.bot-tag{background:var(--blue);border:2px solid var(--ink);border-radius:999px;
+  padding:1px 8px;font-size:.76rem;font-weight:800}
+.bot-thinking{display:flex;align-items:center;gap:12px;background:var(--lav);
+  border:2.5px solid var(--ink);border-radius:16px;padding:13px 16px;font-weight:800;
+  box-shadow:3px 3px 0 var(--ink);margin-bottom:14px}
 .prow.dim{opacity:.55}
 .prow .kick{flex:none;width:38px;height:38px;border-radius:12px;border:2.5px solid var(--ink);
   background:#ffd9d9;display:flex;align-items:center;justify-content:center}
@@ -289,7 +295,7 @@ body.light .reveal-hero .big-ava{animation:none}
 .reveal-hero h2{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:800}
 .reveal-hero .word-line{font-weight:800;font-size:1.15rem;margin-top:8px}
 .reveal-hero .word-line b{background:var(--yellow);border:2px solid var(--ink);border-radius:10px;padding:2px 12px}
-.vote-line{display:flex;align-items:center;gap:10px;font-weight:700;padding:9px 4px;
+.vote-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;padding:9px 4px;
   border-bottom:2px dashed rgba(33,29,51,.25)}
 .vote-line:last-child{border-bottom:none}
 .vote-line .arrow{opacity:.55;font-weight:800}
@@ -390,7 +396,13 @@ body.light .spin{animation-duration:1.6s}
         <button class="btn yellow" id="btnJoin"></button>
       </div>
 
-      <div class="case c-green wide tilt">
+      <div class="case c-pink tilt">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8.5 4h7"/><circle cx="9" cy="13.5" r="1.3" fill="currentColor"/><circle cx="15" cy="13.5" r="1.3" fill="currentColor"/><path d="M9.5 17.5h5"/></svg>Mode Bot</h2>
+        <p class="hint">Tout seul&nbsp;? Joue contre des Bots qui donnent leurs indices, bluffent et votent. L'imposteur peut être un Bot… ou toi.</p>
+        <button class="btn white" id="btnBots"></button>
+      </div>
+
+      <div class="case c-green tilt">
         <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>Même téléphone</h2>
         <p class="hint">Vous êtes dans la même pièce&nbsp;? Jouez à tour de rôle sur un seul téléphone, sans connexion. On se passe l'appareil pour voir son mot et voter en secret.</p>
         <button class="btn white" id="btnLocal"></button>
@@ -418,6 +430,27 @@ body.light .spin{animation-duration:1.6s}
       <h3 class="sect-title" id="localToursTitle"></h3>
       <div class="chips" id="localTours"></div>
       <div class="mt"><button class="btn green" id="btnStartLocal"></button></div>
+      <div class="leave-row"><button class="link-btn" data-back>Retour à l'accueil</button></div>
+    </div>
+  </section>
+
+  <!-- PRÉPARATION MODE BOT -->
+  <section class="screen" id="scr-bots">
+    <div class="card pop-in">
+      <h2 class="panel-title">Mode Bot</h2>
+      <p class="panel-sub">Tu joues seul contre des Bots. Ils donnent leurs indices en texte, votent en secret, et l'un d'eux peut être l'imposteur. Si tu choisis le mode vocal, ton indice part en vocal et les Bots répondent en texte.</p>
+      <label class="flabel" for="botNameInput">Ton prénom</label>
+      <input class="field mb" id="botNameInput" maxlength="14" placeholder="Ex : Léo" autocomplete="off" />
+      <h3 class="sect-title" id="botCountTitle"></h3>
+      <div class="chips" id="botCounts"></div>
+      <p class="hint mt" id="botCountHint"></p>
+      <h3 class="sect-title" id="botThemeTitle"></h3>
+      <div class="chips" id="botThemes"></div>
+      <h3 class="sect-title" id="botModeTitle"></h3>
+      <div class="mode-cards" id="botModes"></div>
+      <h3 class="sect-title" id="botToursTitle"></h3>
+      <div class="chips" id="botTours"></div>
+      <div class="mt"><button class="btn green" id="btnStartBots"></button></div>
       <div class="leave-row"><button class="link-btn" data-back>Retour à l'accueil</button></div>
     </div>
   </section>
@@ -489,7 +522,8 @@ var ICONS={
   refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></svg>',
   door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M10 12h11M17.5 8l4 4-4 4"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  question:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9.5 9.3A2.8 2.8 0 1 1 12 12.5V14"/><circle cx="12" cy="17.8" r="1.2" fill="currentColor"/></svg>'
+  question:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9.5 9.3A2.8 2.8 0 1 1 12 12.5V14"/><circle cx="12" cy="17.8" r="1.2" fill="currentColor"/></svg>',
+  bot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8.5 4h7"/><circle cx="9" cy="13.5" r="1.3" fill="currentColor"/><circle cx="15" cy="13.5" r="1.3" fill="currentColor"/><path d="M9.5 17.5h5"/></svg>'
 };
 
 /* ---------- thèmes et mots ---------- */
@@ -1016,7 +1050,9 @@ function voiceChunks(vid,payload){
    priv = rôle secret du joueur de cet appareil.
    ================================================================ */
 var curScreen="home";
-var myName="",isHost=false,isLocal=false,salonCode="",topic="",hostId="";
+var myName="",isHost=false,isLocal=false,isBots=false,salonCode="",topic="",hostId="";
+var botTimer=null;
+var botCfg={count:4,theme:"mix",mode:"texte",tours:2};
 var S=null,pub=null,priv=null;
 var joining=false,joiningSlow=false,connLost=false,lastHostMsg=0;
 var timers={};
@@ -1027,7 +1063,7 @@ var voiceChunkCache={};
 
 function setScreen(name){
   curScreen=name;
-  ["home","local","lobby","game"].forEach(function(n){
+  ["home","local","bots","lobby","game"].forEach(function(n){
     $("#scr-"+n).classList.toggle("active",n===name);
   });
   window.scrollTo(0,0);
@@ -1050,7 +1086,7 @@ function publicView(){
     order:S.order.slice(),
     players:S.players.map(function(p){
       return {id:p.id,name:p.name,color:p.color,score:p.score,ready:p.ready,
-              connected:p.connected,gone:p.gone};
+              connected:p.connected,gone:p.gone,bot:!!p.bot};
     }),
     clues:S.clues.map(function(c){
       return {pid:c.pid,text:c.text||null,vid:c.vid||null,dur:c.dur||0,
@@ -1060,7 +1096,7 @@ function publicView(){
     seenIds:S.seen.slice(),
     guessPid:S.phase==="guess"?S.impostor:null,
     result:S.phase==="result"?S.result:null,
-    hostId:isLocal?null:myId
+    hostId:(isLocal||isBots)?null:myId
   };
 }
 function privateFor(pid){
@@ -1130,6 +1166,7 @@ function hostMutated(){
   else if(isHost){priv=privateFor(myId);broadcastState()}
   pubEffects(old);
   render();
+  if(isBots)scheduleBotStep();
 }
 function broadcastState(){
   if(isLocal||!topic||!pub)return;
@@ -1331,13 +1368,14 @@ function clearSessionTimers(){
 }
 function resetSession(){
   clearSessionTimers();
+  if(botTimer){clearTimeout(botTimer);botTimer=null}
   if(topic)relayUnsubscribe(topic);
   Object.keys(relayPending).forEach(function(k){
     clearTimeout(relayPending[k].timer);delete relayPending[k];
   });
   stopMic();stopLevelMeter();
   S=null;pub=null;priv=null;topic="";salonCode="";hostId="";
-  isHost=false;isLocal=false;joining=false;joiningSlow=false;connLost=false;
+  isHost=false;isLocal=false;isBots=false;joining=false;joiningSlow=false;connLost=false;
   prevPubKey="";voiceStore={};voiceAssemblies={};voiceChunkCache={};
   ui={flipped:false,voteSel:null,gateFor:null,clueDraft:"",voiceText:false,
       speakingPid:null,speakingUntil:0,micMsg:"",key:""};
@@ -1411,6 +1449,509 @@ function startLocal(names){
   setScreen("game");
   startRound();
 }
+/* ================================================================
+   MODE BOT — jouer seul contre des Bots.
+   Même moteur de manche que les autres modes (l'hôte, c'est cet
+   appareil). Les Bots innocents connaissent le mot et piochent des
+   indices crédibles dans la banque ci-dessous, sans jamais écrire
+   le mot secret. Le Bot imposteur ne connaît que le thème : il
+   bluffe avec un indice vague ou d'un autre mot, puis « apprend »
+   des indices des autres au fil des tours. Les Bots votent selon
+   la suspicion que leur inspirent les indices reçus.
+   ================================================================ */
+var BOT_NAMES=["Nova","Pixel","Turbo","Moka","Zéphyr","Biscotte","Cosmo","Pixel-9","Robo","Néo"];
+var BOT_GENERIC={
+  jeux:["j'y joue tout le temps","ça demande de la concentration","on peut y passer des heures","c'est plus dur que ça en a l'air","j'aime bien le style","on y joue entre potes"],
+  films:["je l'ai vu plusieurs fois","la fin est surprenante","les personnages sont géniaux","ça se regarde en famille","il y a une scène culte","on en parle souvent"],
+  ecole:["ça arrive toutes les semaines","tout le monde connaît ça","c'est typique du collège","ça peut stresser un peu","on s'y habitue vite","on en parle entre potes"],
+  nourriture:["j'adore le goût","on en mange souvent","c'est meilleur fait maison","ça donne faim rien que d'y penser","tout le monde aime ça","à partager entre potes"],
+  sport:["ça demande de l'entraînement","on transpire beaucoup","les pros sont impressionnants","ça se joue en équipe souvent","il faut être rapide","les supporters adorent"]
+};
+var BOT_CLUES={
+"Minecraft":["des cubes partout","on construit sa base","la nuit fait peur"],
+"Fortnite":["on tombe du bus","construire pour se protéger","le dernier gagne"],
+"Roblox":["plein de mini-mondes","on personnalise son perso","des jeux dans le jeu"],
+"manette":["deux pouces occupés","des boutons partout","vibre quand ça tape"],
+"boss final":["le plus dur à la fin","sa barre de vie est énorme","il faut esquiver ses attaques"],
+"niveau secret":["bien caché dans le jeu","récompense pour les curieux","personne ne le trouve"],
+"skin rare":["tout le monde le veut","il coûte très cher","on le montre aux potes"],
+"partie classée":["le rang est en jeu","on stresse pour les points","que des joueurs sérieux"],
+"casque gaming":["on entend les pas","micro devant la bouche","gros coussinets sur les oreilles"],
+"clavier":["plein de touches","ça claque quand on tape","raccourcis partout"],
+"souris de gamer":["elle glisse sur le tapis","des boutons sur le côté","vise très précisément"],
+"console":["branchée à la télé","on joue dans le canapé","elle chauffe en été"],
+"point de sauvegarde":["on respire enfin","retour ici si on meurt","ne pas oublier de passer"],
+"coffre au trésor":["il brille dans le noir","plein d'or dedans","il faut une clé"],
+"potion de vie":["ça soigne d'un coup","fiole rouge","à garder pour le boss"],
+"épée légendaire":["elle brille très fort","un seul coup suffit","trouvée dans un donjon"],
+"course de voitures":["premier sur la ligne","dépassements risqués","turbo dans les virages"],
+"football virtuel":["des buts sans transpirer","on contrôle toute l'équipe","manette à la main"],
+"zombie":["il marche bizarrement","il cherche des cerveaux","ne te fais pas mordre"],
+"dragon":["il crache du feu","des ailes immenses","il garde un trésor"],
+"portail magique":["on traverse et tout change","il tourbillonne","direction un autre monde"],
+"base secrète":["personne ne la connaît","bien cachée sous terre","mot de passe à l'entrée"],
+"tir de précision":["viser juste la tête","un seul tir suffit","respirer avant de tirer"],
+"double saut":["on saute encore en l'air","pratique pour les plateformes","deux fois plus haut"],
+"bouclier":["ça bloque les attaques","on se cache derrière","il encaisse les coups"],
+"arc et flèches":["viser de loin","la corde se tend","silencieux et précis"],
+"mine de diamants":["ça brille sous terre","pioche à la main","très rare à trouver"],
+"tour de défense":["elle tire toute seule","à placer au bon endroit","les ennemis approchent"],
+"mini-jeu":["court mais addictif","une partie de deux minutes","on enchaîne les manches"],
+"record du monde":["personne n'a fait mieux","son nom reste affiché","battu d'une seconde"],
+"Harry Potter":["une école de sorciers","baguette à la main","le balai volant"],
+"super-héros":["cape et masque","il sauve la ville","pouvoirs incroyables"],
+"cinéma":["grand écran noir","sièges rouges","on éteint son téléphone"],
+"acteur célèbre":["tout le monde le reconnaît","tapis rouge","autographes partout"],
+"bande-annonce":["les meilleures scènes","deux minutes de suspense","ça donne envie de voir"],
+"pop-corn géant":["seau plus grand que la tête","ça croustille","on partage avec les potes"],
+"vaisseau spatial":["direction les étoiles","hublots partout","pilote dans le cockpit"],
+"maison hantée":["des bruits bizarres la nuit","portes qui grincent","fantômes dans le grenier"],
+"détective":["il cherche des indices","loupe à la main","le coupable se cache"],
+"pirate":["jambe de bois","carte au trésor","il navigue sur les mers"],
+"princesse":["couronne sur la tête","robe magnifique","elle vit dans un château"],
+"robot":["tout en métal","il parle bizarrement","plein de boutons"],
+"vampire":["il craint le soleil","dents pointues","il dort le jour"],
+"loup-garou":["pleine lune dangereuse","il hurle la nuit","transformation bizarre"],
+"voyage dans le temps":["retour dans le passé","attention aux paradoxes","machine bizarre"],
+"île déserte":["personne à l'horizon","cocotiers et sable","sos sur la plage"],
+"école de magie":["cours de sorts","chaudrons qui bouillonnent","élèves en robe noire"],
+"course-poursuite":["voitures à fond","sirènes derrière","virages serrés"],
+"trésor caché":["carte avec une croix","enterré quelque part","plein de pièces d'or"],
+"monstre sous le lit":["on n'ose pas regarder","il sort la nuit","pieds bien cachés"],
+"super-pouvoir":["voler dans le ciel","lire dans les pensées","force incroyable"],
+"planète inconnue":["personne n'y est allé","ciel d'une autre couleur","créatures bizarres"],
+"agent secret":["mission top secrète","gadgets cachés","nom de code"],
+"château mystérieux":["tours dans la brume","passages secrets","bruits dans les couloirs"],
+"série policière":["une enquête par épisode","le coupable à la fin","commissariat en ébullition"],
+"film d'horreur":["on sursaute tout le temps","musique qui fait peur","coussin devant les yeux"],
+"comédie":["on rit du début à la fin","situations ridicules","blagues partout"],
+"dessin animé":["personnages en couleurs","voix rigolotes","pour les enfants et les grands"],
+"générique":["les noms défilent","la musique du début","on le saute souvent"],
+"scène après le générique":["il faut rester assis","surprise à la toute fin","les fans attendent"],
+"récréation":["on court dans la cour","le meilleur moment","billes et foot"],
+"cantine":["file d'attente pour manger","plateau à la main","menu affiché au mur"],
+"contrôle surprise":["personne n'a révisé","stress dans la classe","feuille blanche devant soi"],
+"professeur":["il explique au tableau","il corrige les copies","autorité dans la classe"],
+"cartable":["lourd sur le dos","plein de cahiers","on le pose en classe"],
+"cahier de textes":["devoirs notés dedans","à ne pas oublier","parents doivent signer"],
+"tableau blanc":["feutres de toutes les couleurs","on efface tout","écrit en gros"],
+"cour de récré":["marelle dessinée au sol","bancs et arbres","on y joue entre potes"],
+"bibliothèque":["silence obligatoire","étagères pleines de livres","on emprunte pour deux semaines"],
+"gymnase":["ça sent le sport","lignes au sol","ballons partout"],
+"sortie scolaire":["bus dès le matin","pique-nique prévu","on quitte la classe"],
+"devoirs maison":["à faire le soir","parents surveillent","toujours pour demain"],
+"stylo quatre couleurs":["on clique pour changer","bleu rouge vert noir","le préféré des élèves"],
+"règle":["pour tracer droit","graduée en centimètres","en plastique transparent"],
+"calculatrice":["elle fait les calculs","touches partout","interdite parfois"],
+"emploi du temps":["les cours de la semaine","collé dans l'agenda","heures et salles"],
+"sonnerie":["elle annonce la fin","tout le monde se lève","bruit dans les couloirs"],
+"couloir":["casier contre le mur","on y croise tout le monde","pas de course dedans"],
+"salle de classe":["tables en rangées","affiches aux murs","le bureau devant"],
+"dictée":["on écoute et on écrit","attention aux fautes","le prof lit lentement"],
+"exposé":["parler devant la classe","affiches et diapos","travail de groupe"],
+"bulletin":["les notes du trimestre","les parents le lisent","appréciations des profs"],
+"vacances scolaires":["plus de réveil tôt","deux semaines de liberté","on part en famille"],
+"fournitures":["liste à acheter en août","cahiers et stylos neufs","rentrée qui approche"],
+"trousse":["stylos et gommes dedans","elle tombe et tout s'éparpille","toujours au fond du sac"],
+"compas":["pour tracer des cercles","pointe qui pique","en géométrie"],
+"carte de cantine":["on la passe pour manger","à ne pas perdre","photo dessus"],
+"surveillant":["il garde la cour","gilet fluo parfois","il siffle la fin de récré"],
+"club théâtre":["répétitions après les cours","jouer un rôle sur scène","spectacle en fin d'année"],
+"photo de classe":["tout le monde sourit","rangés par taille","souvenir de l'année"],
+"pizza":["fromage fondu dessus","parts triangulaires","pâte fine ou épaisse"],
+"sushi":["riz et poisson cru","baguettes obligatoires","sauce soja à côté"],
+"burger":["pain rond et steak","frites à côté","sauce qui coule"],
+"crêpe au chocolat":["pliée en quatre","pâte fine et dorée","goûter préféré"],
+"glace à la fraise":["rose et froide","cornet qui croustille","ça fond vite"],
+"spaghetti":["longues pâtes à enrouler","sauce tomate dessus","ça éclabousse"],
+"tacos":["plié et bien garni","sauce fromagère","très copieux"],
+"croissant":["feuilleté du matin","ça s'émiette partout","avec un chocolat chaud"],
+"gâteau d'anniversaire":["bougies à souffler","part pour tout le monde","chanté en chœur"],
+"frites":["dorées et salées","ketchup ou mayo","croustillantes dehors"],
+"fromage qui coule":["fils quand on tire","odeur très forte","sur une tartine"],
+"smoothie":["fruits mixés","verre bien frais","plein de vitamines"],
+"bonbons acidulés":["ça pique la langue","visage qui grimace","sucre partout"],
+"chocolat chaud":["tasse fumante","chantilly dessus","parfait en hiver"],
+"sandwich":["entre deux tranches de pain","pique-nique classique","jambon beurre"],
+"salade de fruits":["morceaux colorés","fraîche et sucrée","kiwi banane pomme"],
+"pancakes":["pile moelleuse","sirop d'érable dessus","petit-déjeuner américain"],
+"brochettes":["viande sur un bâton","grillées au barbecue","légumes entre les morceaux"],
+"soupe de légumes":["bol fumant","carottes et poireaux","on souffle dessus"],
+"tarte aux pommes":["pâte croustillante","tranches dorées dessus","cannelle parfois"],
+"milkshake":["lait mixé bien froid","paille épaisse","parfum vanille ou fraise"],
+"pop-corn":["éclaté à la chaleur","seau au cinéma","salé ou sucré"],
+"barbe à papa":["nuage rose sucré","autour d'un bâton","fête foraine"],
+"raclette":["fromage fondu sur patates","appareil au milieu de la table","charcuterie à côté"],
+"fondue":["pain trempé dans le fromage","caquelon qui bouillonne","fourchette longue"],
+"soupe miso":["bol japonais fumant","tofu dedans","on la boit directement"],
+"brownie":["carré au chocolat fondant","noix dedans parfois","moelleux au centre"],
+"citronnade":["bien fraîche et acide","glaçons dans le verre","parfaite en été"],
+"melon":["orange dedans","gros et rond","on le coupe en parts"],
+"pain au chocolat":["viennoiserie du matin","deux barres dedans","feuilleté doré"],
+"football":["on court après un ballon","deux équipes de onze","but à marquer"],
+"arbitre":["sifflet à la bouche","cartons dans la poche","il décide de tout"],
+"penalty":["tir face au gardien","point blanc au sol","tout le stade retient son souffle"],
+"basket":["panier en hauteur","dribbles partout","trois points de loin"],
+"tennis":["raquette et balle jaune","filet au milieu","quinze trente quarante"],
+"natation":["lignes dans le bassin","bonnet et lunettes","crawl ou brasse"],
+"skateboard":["planche à roulettes","figures sur les rampes","équilibre difficile"],
+"vélo de course":["guidon courbé","très léger et rapide","casque obligatoire"],
+"marathon":["quarante-deux kilomètres","on court très longtemps","ravitaillement en route"],
+"boxe":["gants énormes","ring au centre","esquiver les coups"],
+"judo":["tatami sous les pieds","ceinture de couleur","projections au sol"],
+"escalade":["prises colorées au mur","corde de sécurité","grimper très haut"],
+"surf":["vagues énormes","planche sur l'eau","équilibre sur la vague"],
+"ski":["pistes enneigées","remonte-pente","chutes dans la poudreuse"],
+"ping-pong":["petite balle blanche","raquettes en bois","table avec un filet"],
+"badminton":["volant à plumes","raquette très légère","échanges rapides"],
+"rugby":["ballon ovale","plaquages musclés","essai derrière la ligne"],
+"handball":["on tire à la main","gardien dans le but","sept contre sept"],
+"gymnastique":["poutre et barres","souplesse incroyable","saltos dans les airs"],
+"course de relais":["témoin à passer","quatre coureurs par équipe","ne pas le faire tomber"],
+"saut en longueur":["bac de sable au bout","courir puis bondir","mesuré au centimètre"],
+"but en or":["le premier qui marque gagne","fin de match de fou","tout le monde explose"],
+"carton rouge":["expulsion immédiate","l'arbitre le sort","équipe à dix"],
+"vestiaire":["bancs et casiers","odeur de sport","on se change avant le match"],
+"médaille d'or":["première place du podium","on la mord pour la photo","brille autour du cou"],
+"coupe du monde":["tous les quatre ans","pays du monde entier","finale devant la télé"],
+"entraîneur":["il crie depuis le banc","stratégie de l'équipe","remplacements décidés par lui"],
+"échauffement":["avant de commencer","étirements et footing","éviter les blessures"],
+"dribble":["passer entre les défenseurs","ballon collé au pied","geste technique"],
+"filet de volley":["tendu au milieu du terrain","on saute pour smasher","balle par-dessus"]
+};
+/* deux indices supplémentaires par mot, pour varier les manches */
+var BOT_CLUES2={
+"Minecraft":["creeper dans le dos","bois et pierre au début"],
+"Fortnite":["zone qui rétrécit","loot partout"],
+"Roblox":["avatars rigolos","robux à dépenser"],
+"manette":["joysticks sous les pouces","branchée ou sans fil"],
+"boss final":["plusieurs phases de combat","musique épique"],
+"niveau secret":["mur à traverser","étoile cachée"],
+"skin rare":["animation spéciale","les autres sont jaloux"],
+"partie classée":["défaite qui fait mal","équipe sérieuse exigée"],
+"casque gaming":["voix des potes dedans","gros et confortable"],
+"clavier":["touches rétroéclairées","lettres et chiffres"],
+"souris de gamer":["clic ultra rapide","capteur très précis"],
+"console":["manettes à recharger","disque ou téléchargement"],
+"point de sauvegarde":["petite musique rassurante","vie restaurée"],
+"coffre au trésor":["couvercle qui grince","récompense dedans"],
+"potion de vie":["à boire en urgence","cœur qui remonte"],
+"épée légendaire":["nom gravé dessus","aura autour de la lame"],
+"course de voitures":["dérapages contrôlés","podium à la fin"],
+"football virtuel":["équipe de rêve","tirs en lucarne"],
+"zombie":["bras tendus devant","lent mais nombreux"],
+"dragon":["écailles brillantes","souffle brûlant"],
+"portail magique":["lumière tourbillonnante","entrée mystérieuse"],
+"base secrète":["entrée camouflée","réserves dedans"],
+"tir de précision":["lunette de visée","cible lointaine"],
+"double saut":["utile partout","petit nuage sous les pieds"],
+"bouclier":["métal solide","protection devant soi"],
+"arc et flèches":["carquois dans le dos","tir en cloche"],
+"mine de diamants":["profonde et sombre","filon précieux"],
+"tour de défense":["améliorable avec de l'or","vagues d'ennemis"],
+"mini-jeu":["règles toutes simples","score à battre"],
+"record du monde":["chronomètre affiché","exploit incroyable"],
+"Harry Potter":["cicatrice en éclair","chouette messagère"],
+"super-héros":["identité secrète","ville à protéger"],
+"cinéma":["odeur de pop-corn","lumières qui s'éteignent"],
+"acteur célèbre":["affiche partout","fans qui crient"],
+"bande-annonce":["voix grave qui raconte","date de sortie à la fin"],
+"pop-corn géant":["beurre fondu dessus","grains qui restent au fond"],
+"vaisseau spatial":["moteurs qui rugissent","gravité zéro"],
+"maison hantée":["toiles d'araignée partout","grenier interdit"],
+"détective":["carnet de notes","suspects interrogés"],
+"pirate":["perroquet sur l'épaule","drapeau noir"],
+"princesse":["bal au château","carrosse doré"],
+"robot":["yeux lumineux","batterie à recharger"],
+"vampire":["cape noire","ail à éviter"],
+"loup-garou":["griffes énormes","forêt la nuit"],
+"voyage dans le temps":["époque différente","horloge qui tourne à l'envers"],
+"île déserte":["radeau à construire","noix de coco à manger"],
+"école de magie":["tour de sorcier","potions en cours"],
+"course-poursuite":["rue bloquée","pneu qui crisse"],
+"trésor caché":["coffre enterré","énigmes à résoudre"],
+"monstre sous le lit":["griffes dans le noir","lampe de poche rassurante"],
+"super-pouvoir":["invisibilité totale","téléportation instantanée"],
+"planète inconnue":["deux lunes dans le ciel","plantes géantes"],
+"agent secret":["costume impeccable","valise piégée"],
+"château mystérieux":["donjon sombre","bougies dans les couloirs"],
+"série policière":["preuves au labo","suspect principal"],
+"film d'horreur":["porte qui s'ouvre seule","cri dans la nuit"],
+"comédie":["personnage maladroit","chutes rigolotes"],
+"dessin animé":["animaux qui parlent","chansons entraînantes"],
+"générique":["musique de fin","noms en blanc sur noir"],
+"scène après le générique":["indice pour la suite","personnage surprise"],
+"récréation":["cloche qui libère","jeux dans la cour"],
+"cantine":["self-service bruyant","dessert du jour"],
+"contrôle surprise":["stylos qui tremblent","silence total"],
+"professeur":["craie ou feutre à la main","questions à poser"],
+"cartable":["bretelles sur les épaules","poches pleines"],
+"cahier de textes":["signatures des parents","pages par semaine"],
+"tableau blanc":["reflet de la lumière","schémas dessinés"],
+"cour de récré":["préau quand il pleut","ballon qui rebondit"],
+"bibliothèque":["coin lecture tranquille","fiches à remplir"],
+"gymnase":["tapis de sol épais","panier de basket"],
+"sortie scolaire":["carnet de bord","visite guidée"],
+"devoirs maison":["exercices à finir","leçon à apprendre"],
+"stylo quatre couleurs":["clics qui changent","bouton poussoir"],
+"règle":["traits bien droits","souvent perdue"],
+"calculatrice":["écran gris","boutons en caoutchouc"],
+"emploi du temps":["trous dans la journée","semaine bien remplie"],
+"sonnerie":["deux fois par heure","sacs déjà prêts"],
+"couloir":["affiches sur les murs","bruits de pas"],
+"salle de classe":["fenêtres côté cour","horloge au mur"],
+"dictée":["mots difficiles","relecture attentive"],
+"exposé":["diapositives projetées","questions à la fin"],
+"bulletin":["moyennes par matière","conseil de classe"],
+"vacances scolaires":["grasses matinées","cartable oublié"],
+"fournitures":["étiquettes avec le nom","ciseaux et colle"],
+"trousse":["zip qui coince","gommes mâchouillées"],
+"compas":["mine à tailler","cercle parfait"],
+"carte de cantine":["badge à présenter","solde à recharger"],
+"surveillant":["bureau de la vie scolaire","règlement à respecter"],
+"club théâtre":["costumes et décors","texte à apprendre par cœur"],
+"photo de classe":["photographe avec trépied","cadre à la maison"],
+"pizza":["livreur en scooter","croûte dorée"],
+"sushi":["wasabi qui pique","gingembre mariné"],
+"burger":["oignons caramélisés","pain brioché"],
+"crêpe au chocolat":["pâte à tartiner dedans","chandeleur en février"],
+"glace à la fraise":["boule bien ronde","langue toute rose"],
+"spaghetti":["fourchette qui tourne","bolognaise maison"],
+"tacos":["frites dedans","format XL"],
+"croissant":["odeur de boulangerie","brillant et doré"],
+"gâteau d'anniversaire":["crème colorée","part la plus grosse"],
+"frites":["cornet en papier","sel qui colle aux doigts"],
+"fromage qui coule":["pain grillé dessous","goût très fort"],
+"smoothie":["banane et mangue","épais et onctueux"],
+"bonbons acidulés":["poudre qui pique","paquet coloré"],
+"chocolat chaud":["lait bien chaud","guimauves dedans"],
+"sandwich":["pain de mie moelleux","à emporter partout"],
+"salade de fruits":["jus au fond du bol","menthe fraîche dessus"],
+"pancakes":["brunch du dimanche","ronds et dorés"],
+"brochettes":["marinade épicée","bâton en bois"],
+"soupe de légumes":["mixée bien lisse","croûtons dorés"],
+"tarte aux pommes":["compote dessous","part tiède"],
+"milkshake":["chantilly et paille","glace mixée dedans"],
+"pop-corn":["grains éclatés","machine qui chauffe"],
+"barbe à papa":["colle aux doigts","énorme nuage sucré"],
+"raclette":["cornichons à côté","pommes de terre vapeur"],
+"fondue":["fromage qui file","convivialité assurée"],
+"soupe miso":["algues dedans","petit bol chaud"],
+"brownie":["croûte craquante","parfait avec une glace"],
+"citronnade":["rondelles de citron","pichet bien frais"],
+"melon":["pépins au centre","parfum très doux"],
+"pain au chocolat":["chocolatine pour certains","goûter du matin"],
+"football":["stade plein à craquer","crampons aux pieds"],
+"arbitre":["décisions contestées","oreillette pour communiquer"],
+"penalty":["gardien qui plonge","pression énorme"],
+"basket":["maillot sans manches","sneakers qui grincent"],
+"tennis":["terre battue orange","service puissant"],
+"natation":["plongeoir en hauteur","odeur de chlore"],
+"skateboard":["genouillères de protection","rampe en bois"],
+"vélo de course":["peloton serré","maillot jaune"],
+"marathon":["dossard épinglé","médaille de finisher"],
+"boxe":["corde autour du ring","uppercut puissant"],
+"judo":["salut avant le combat","kimono blanc"],
+"escalade":["magnésie sur les mains","sommet à atteindre"],
+"surf":["combinaison en néoprène","plage de rêve"],
+"ski":["lunettes de soleil","descente rapide"],
+"ping-pong":["effets de balle","réflexes éclairs"],
+"badminton":["filet assez haut","smash puissant"],
+"rugby":["mêlée impressionnante","transformation entre les poteaux"],
+"handball":["sauts spectaculaires","défense en zone"],
+"gymnastique":["justaucorps brillant","équilibre parfait"],
+"course de relais":["départ en trombe","couloir assigné"],
+"saut en longueur":["planche d'appel","sable qui vole"],
+"but en or":["prolongation de folie","joie explosive"],
+"carton rouge":["faute très grave","vestiaire direct"],
+"vestiaire":["douches après le match","maillots accrochés"],
+"médaille d'or":["hymne national joué","podium le plus haut"],
+"coupe du monde":["ballon officiel","fans du monde entier"],
+"entraîneur":["tableau tactique","discours motivant"],
+"échauffement":["muscles prêts","petit footing tranquille"],
+"dribble":["feinte de corps","défenseur dépassé"],
+"filet de volley":["antennes sur les côtés","service sauté"]
+};
+Object.keys(BOT_CLUES2).forEach(function(w){
+  if(BOT_CLUES[w])BOT_CLUES[w]=BOT_CLUES[w].concat(BOT_CLUES2[w]);
+});
+function startBots(name){
+  resetSession();
+  isBots=true;isHost=true;isLocal=false;myName=name;
+  var names=shuffle(BOT_NAMES.filter(function(n){return norm(n)!==norm(name)}))
+    .slice(0,botCfg.count);
+  var players=[newPlayer(myId,name,0)];
+  names.forEach(function(n,i){
+    var p=newPlayer("bot-"+i,n,i+1);p.bot=true;players.push(p);
+  });
+  S={seq:0,phase:"lobby",round:0,theme:botCfg.theme,roundTheme:null,
+     mode:botCfg.mode,tours:Math.max(2,botCfg.tours||2),tour:1,turnIdx:0,order:[],
+     players:players,clues:[],votes:{},seen:[],word:null,impostor:null,
+     guessOptions:null,caught:false,topIds:[],result:null,used:{}};
+  S.players.forEach(function(p){p.ready=true});
+  setScreen("game");
+  startRound();
+}
+function botUsedTexts(){
+  var used={};
+  S.clues.forEach(function(c){if(c.text)used[norm(c.text)]=true});
+  return used;
+}
+function botPick(list,used){
+  var avail=list.filter(function(t){return !used[norm(t)]});
+  if(!avail.length)return null;
+  return avail[Math.floor(Math.random()*avail.length)];
+}
+function botVariant(text,used){
+  var forms=["pour moi, "+text,text+" aussi","je dirais "+text,text+", clairement",
+             "moi je pense : "+text];
+  for(var i=0;i<forms.length;i++){
+    if(forms[i].length<=40&&!used[norm(forms[i])]&&!clueError(null,forms[i]))
+      return forms[i];
+  }
+  return null;
+}
+function botClueText(bot){
+  var used=botUsedTexts();
+  var secret=BOT_CLUES[S.word]||[];
+  var generic=BOT_GENERIC[S.roundTheme]||[];
+  var pick=null;
+  if(bot.id!==S.impostor){
+    pick=botPick(secret,used);
+    if(!pick&&secret.length>1){
+      /* banque épuisée : combiner deux indices donne une phrase neuve */
+      for(var t=0;t<10&&!pick;t++){
+        var a=secret[Math.floor(Math.random()*secret.length)];
+        var b=secret[Math.floor(Math.random()*secret.length)];
+        if(a===b)continue;
+        var combo=a+", "+b;
+        if(combo.length<=40&&!used[norm(combo)]&&!clueError(null,combo))pick=combo;
+      }
+    }
+    if(!pick&&secret.length)
+      pick=botVariant(secret[Math.floor(Math.random()*secret.length)],used);
+    if(!pick)pick=botPick(generic,used);
+  }else{
+    /* l'imposteur Bot apprend des indices déjà donnés */
+    var heard=S.clues.filter(function(c){return c.text}).length;
+    var learn=Math.min(0.65,0.12+0.16*(S.tour-1)+0.05*heard);
+    if(heard>0&&Math.random()<learn)pick=botPick(secret,used);
+    if(!pick&&Math.random()<0.55)pick=botPick(generic,used);
+    if(!pick){
+      var others=THEMES[S.roundTheme].words.filter(function(w){return w!==S.word});
+      for(var tries=0;tries<8&&!pick;tries++){
+        var w=others[Math.floor(Math.random()*others.length)];
+        pick=botPick(BOT_CLUES[w]||[],used);
+      }
+    }
+    if(!pick)pick=botPick(generic,used);
+    if(!pick&&secret.length)pick=botVariant(secret[0],used);
+  }
+  if(!pick||clueError(null,pick))pick="je sais, mais je reste discret";
+  return pick;
+}
+function botSuspicion(){
+  /* suspicion inspirée par chaque joueur, d'après ses indices */
+  var score={};
+  S.players.forEach(function(p){score[p.id]=0});
+  var secret=(BOT_CLUES[S.word]||[]).map(norm);
+  var generic=(BOT_GENERIC[S.roundTheme]||[]).map(norm);
+  var secretTokens={};
+  (BOT_CLUES[S.word]||[]).join(" ").split(/\s+/).forEach(function(t){
+    var n=norm(t);if(n.length>3)secretTokens[n]=true;
+  });
+  var otherClues={};
+  THEMES[S.roundTheme].words.forEach(function(w){
+    if(w===S.word)return;
+    (BOT_CLUES[w]||[]).forEach(function(c){otherClues[norm(c)]=true});
+  });
+  S.clues.forEach(function(c){
+    if(score[c.pid]==null)return;
+    if(c.skipped){score[c.pid]+=2;return}
+    if(c.vid){score[c.pid]+=0.3;return}
+    var n=norm(c.text);
+    if(secret.indexOf(n)>=0){score[c.pid]-=2;return}
+    if(generic.indexOf(n)>=0){score[c.pid]+=2;return}
+    if(otherClues[n]){score[c.pid]+=3;return}
+    /* indice écrit par le joueur : proche du mot ou vague ? */
+    var overlap=0;
+    n.split(" ").forEach(function(t){if(secretTokens[t])overlap++});
+    score[c.pid]+=overlap>0?-1.5:1.2;
+  });
+  return score;
+}
+function botVoteTarget(bot){
+  var score=botSuspicion();
+  var best=null,bestVal=-Infinity;
+  S.players.forEach(function(p){
+    if(p.id===bot.id||p.gone)return;
+    var val=(score[p.id]||0)+Math.random()*2.4;
+    /* l'imposteur Bot accuse un innocent pour se fondre dans le groupe */
+    if(bot.id===S.impostor&&p.id===S.impostor)return;
+    if(val>bestVal){bestVal=val;best=p.id}
+  });
+  return best;
+}
+function botGuessWord(){
+  var opts=S.guessOptions||[];
+  if(!opts.length)return null;
+  var pCorrect=Math.min(0.7,0.38+0.1*(S.tours-2)+0.04*S.clues.length);
+  if(Math.random()<pCorrect&&opts.indexOf(S.word)>=0)return S.word;
+  var wrong=opts.filter(function(w){return w!==S.word});
+  return wrong.length?wrong[Math.floor(Math.random()*wrong.length)]:opts[0];
+}
+function scheduleBotStep(){
+  if(botTimer){clearTimeout(botTimer);botTimer=null}
+  if(!isBots||!S)return;
+  var delay=null,act=null;
+  if(S.phase==="reveal"){
+    var unseen=S.players.filter(function(p){
+      return p.bot&&S.seen.indexOf(p.id)<0});
+    if(unseen.length){
+      var b1=unseen[0];
+      delay=450+Math.random()*450;
+      act=function(){applySeen(b1.id)};
+    }
+  }else if(S.phase==="clue"){
+    var turn=playerById(S.players,S.order[S.turnIdx]);
+    if(turn&&turn.bot){
+      delay=1200+Math.random()*1000;
+      act=function(){
+        if(S.phase!=="clue"||S.order[S.turnIdx]!==turn.id)return;
+        SFX.pop();
+        applyClue(turn.id,{text:botClueText(turn)});
+      };
+    }
+  }else if(S.phase==="vote"){
+    var pending=S.players.filter(function(p){
+      return p.bot&&!S.votes[p.id]});
+    if(pending.length){
+      var b2=pending[0];
+      delay=650+Math.random()*500;
+      act=function(){
+        if(S.phase!=="vote"||S.votes[b2.id])return;
+        var target=botVoteTarget(b2);
+        if(target)applyVote(b2.id,target);
+      };
+    }
+  }else if(S.phase==="guess"){
+    var imp=playerById(S.players,S.impostor);
+    if(imp&&imp.bot){
+      delay=1800;
+      act=function(){
+        if(S.phase!=="guess")return;
+        applyGuess(imp.id,botGuessWord());
+      };
+    }
+  }
+  if(act){
+    botTimer=setTimeout(function(){
+      botTimer=null;
+      if(isBots&&S)act();
+    },delay);
+  }
+}
+
 function leaveSalon(silent){
   if(!isLocal&&topic){
     if(isHost){
@@ -1626,7 +2167,7 @@ function sendVoiceClue(payload,buffer){
   if(isHost){
     var err=applyClue(myId,{vid:vid,dur:payload.dur});
     if(err){toast(err,4200);return}
-    S.players.forEach(function(p){
+    if(!isBots)S.players.forEach(function(p){
       if(p.id===myId||p.gone)return;
       chunks.forEach(function(c){relayPublish(topic,c,p.id,true)});
     });
@@ -1797,6 +2338,7 @@ function stripHtml(){
     else if(pub.phase==="reveal"&&pub.seenIds.indexOf(p.id)>=0){cls+=" done";mini='<span class="mini">prêt</span>'}
     if(p.gone||!p.connected){cls+=" off";mini='<span class="mini">absent</span>'}
     return '<span class="'+cls+'">'+avaHtml(p)+esc(p.name)
+      +(p.bot?'<span class="bot-tag">Bot</span>':"")
       +'<span class="score">'+p.score+" pt"+(p.score>1?"s":"")+"</span>"+mini+"</span>";
   }).join("")+"</div>";
 }
@@ -1927,7 +2469,9 @@ function clueHtml(){
     }
   }else{
     html+='<h2 class="panel-title">Au tour de '+esc(turn?turn.name:"…")+"</h2>"
-      +'<p class="panel-sub">'+(pub.mode==="vocal"
+      +'<p class="panel-sub">'+(turn&&turn.bot
+        ?esc(turn.name)+" réfléchit à son indice. Observe bien : crédible ou bluff&nbsp;?"
+        :pub.mode==="vocal"
         ?"Écoute bien son indice vocal, il arrivera tout seul dans tes oreilles."
         :"Il ou elle écrit son indice. Réfléchis déjà à qui pourrait bluffer…")
       +'<span class="waiting-dots"></span></p><div class="spin"></div>';
@@ -2012,7 +2556,7 @@ function resultHtml(){
   html+='<div class="card mt"><h3 class="sect-title">'+ICONS.trophy+"Classement</h3>"
     +sorted.map(function(p,i){
       return '<div class="score-row'+(i===0?" first":"")+'"><span class="rank">'+(i+1)+"</span>"
-        +avaHtml(p)+esc(p.name)+(i===0?ICONS.crown:"")
+        +avaHtml(p)+esc(p.name)+(p.bot?' <span class="bot-tag">Bot</span>':"")+(i===0?ICONS.crown:"")
         +'<span class="total">'+p.score+" pt"+(p.score>1?"s":"")+"</span></div>";
     }).join("")+"</div>";
 
@@ -2020,7 +2564,9 @@ function resultHtml(){
   if(isHost||isLocal){
     html+='<div class="btnrow">'
       +'<button class="btn green" data-action="next-round">'+ICONS.refresh+"Manche suivante</button>"
-      +(isLocal?"":'<button class="btn white" data-action="to-lobby">'+ICONS.users+"Retour au salon</button>")
+      +(isLocal?"":isBots
+        ?'<button class="btn white" data-action="bot-settings">'+ICONS.bot+"Changer les réglages</button>"
+        :'<button class="btn white" data-action="to-lobby">'+ICONS.users+"Retour au salon</button>")
       +"</div>";
   }else{
     html+='<p class="hint center">En attente de l\'hôte pour la suite<span class="waiting-dots"></span></p>';
@@ -2029,6 +2575,7 @@ function resultHtml(){
   return html;
 }
 function hostControlsHtml(){
+  if(isBots)return "";
   if(!isHost&&!isLocal)return "";
   if(pub.phase==="result"||pub.phase==="lobby")return "";
   var btns="";
@@ -2058,11 +2605,12 @@ function renderGame(){
     +(pub.phase==="clue"&&pub.tours>1
       ?'<span class="pill">'+ICONS.clock+"Tour "+pub.tour+"/"+pub.tours+"</span>":"")
     +(isLocal?'<span class="pill">'+ICONS.users+"Même téléphone</span>"
+             :isBots?'<span class="pill">'+ICONS.bot+"Mode Bot</span>"
              :'<span class="pill">'+ICONS.users+"Salon "+esc(salonCode)+"</span>")
     +"</div>";
   if(connLost)
     html+='<div class="notice err">Connexion perdue avec l\'hôte. On réessaie automatiquement, garde cette page ouverte.</div>';
-  else if(isOffline()&&!isLocal)
+  else if(isOffline()&&!isLocal&&!isBots)
     html+='<div class="notice err">Tu es hors ligne. La partie reprendra dès que la connexion revient.</div>';
   html+=stripHtml();
   if(pub.phase==="reveal")html+=revealHtml();
@@ -2319,6 +2867,10 @@ document.addEventListener("click",function(ev){
     case "to-lobby":
       if(S){backToLobby();setScreen("lobby");render();SFX.click()}
       break;
+    case "bot-settings":
+      resetSession();SFX.click();vibe(30);
+      renderBotSetup();setScreen("bots");
+      break;
   }
 });
 document.addEventListener("keydown",function(ev){
@@ -2387,6 +2939,49 @@ function renderLocalSetup(){
 }
 
 /* ================================================================
+   PRÉPARATION MODE BOT
+   ================================================================ */
+function renderBotSetup(){
+  $("#botCounts").innerHTML=[2,3,4,5,6].map(function(n){
+    return '<button class="chip'+(botCfg.count===n?" sel":"")
+      +'" data-action="bot-count" data-v="'+n+'">'+ICONS.bot+n+" Bots</button>";
+  }).join("");
+  $("#botCountHint").textContent="Toi + "+botCfg.count+" Bots = "
+    +(botCfg.count+1)+" joueurs. Un seul imposteur, tiré au hasard : ça peut être toi.";
+  $("#botThemes").innerHTML=themeChipsHtml(botCfg.theme,"bot-theme",false)
+    .replace(/^<div class="chips">/,"").replace(/<\/div>$/,"");
+  $("#botModes").innerHTML=
+    '<button class="mode-card'+(botCfg.mode==="texte"?" sel":"")+'" data-action="bot-mode" data-v="texte">'
+    +ICONS.text+"<h3>Mode texte</h3><p>Toi et les Bots écrivez vos indices. Simple et silencieux.</p></button>"
+    +'<button class="mode-card'+(botCfg.mode==="vocal"?" sel":"")+'" data-action="bot-mode" data-v="vocal">'
+    +ICONS.mic+"<h3>Mode vocal</h3><p>Tu donnes ton indice au micro, en appuyer-pour-parler. Les Bots répondent en texte.</p></button>";
+  $("#botTours").innerHTML=toursChipsHtml(botCfg.tours,"bot-tours",false)
+    .replace(/^<div class="chips">/,"").replace(/<\/div>$/,"");
+  $$('[data-action="bot-count"]').forEach(function(chip){
+    chip.addEventListener("click",function(){
+      botCfg.count=parseInt(chip.getAttribute("data-v"),10)||4;
+      SFX.click();vibe(25);renderBotSetup();
+    });
+  });
+  $$('[data-action="bot-theme"]').forEach(function(chip){
+    chip.addEventListener("click",function(){
+      botCfg.theme=chip.getAttribute("data-v");SFX.click();vibe(25);renderBotSetup();
+    });
+  });
+  $$('[data-action="bot-mode"]').forEach(function(card){
+    card.addEventListener("click",function(){
+      botCfg.mode=card.getAttribute("data-v");SFX.click();vibe(25);renderBotSetup();
+    });
+  });
+  $$('[data-action="bot-tours"]').forEach(function(chip){
+    chip.addEventListener("click",function(){
+      botCfg.tours=Math.max(2,parseInt(chip.getAttribute("data-v"),10)||2);
+      SFX.click();vibe(25);renderBotSetup();
+    });
+  });
+}
+
+/* ================================================================
    RÉGLAGES, INCLINAISON, DÉMARRAGE
    ================================================================ */
 function renderToggles(){
@@ -2431,6 +3026,12 @@ function readName(){
 $("#btnCreate").innerHTML=ICONS.users+"Créer mon salon";
 $("#btnJoin").innerHTML=ICONS.play+"Rejoindre la partie";
 $("#btnLocal").innerHTML=ICONS.play+"Jouer sur ce téléphone";
+$("#btnBots").innerHTML=ICONS.bot+"Jouer seul contre des Bots";
+$("#botCountTitle").innerHTML=ICONS.bot+"Nombre de Bots";
+$("#botThemeTitle").innerHTML=ICONS.mix+"Thème des mots";
+$("#botModeTitle").innerHTML=ICONS.text+"Mode d'indices";
+$("#botToursTitle").innerHTML=ICONS.clock+"Durée";
+$("#btnStartBots").innerHTML=ICONS.play+"Commencer contre les Bots";
 $("#btnAddPlayer").innerHTML=ICONS.plus+"Ajouter un joueur";
 $("#localThemeTitle").innerHTML=ICONS.mix+"Thème des mots";
 $("#localToursTitle").innerHTML=ICONS.clock+"Durée";
@@ -2476,6 +3077,29 @@ $("#codeInput").addEventListener("keydown",function(ev){
 $("#btnLocal").addEventListener("click",function(){
   audio();SFX.click();vibe(30);
   renderLocalSetup();setScreen("local");
+});
+$("#btnBots").addEventListener("click",function(){
+  audio();SFX.click();vibe(30);
+  var homeName=$("#nameInput").value.trim();
+  if(homeName&&!$("#botNameInput").value.trim())$("#botNameInput").value=homeName;
+  renderBotSetup();setScreen("bots");
+});
+$("#btnStartBots").addEventListener("click",function(){
+  audio();
+  var input=$("#botNameInput");
+  var name=input.value.trim().slice(0,14);
+  if(name.length<2){
+    input.classList.remove("shake");void input.offsetWidth;
+    input.classList.add("shake");input.focus();
+    toast("Mets ton prénom d'abord (2 lettres minimum).",3600);
+    SFX.error();vibe(80);return;
+  }
+  $("#nameInput").value=name;
+  SFX.pop();vibe([60,40,90]);
+  startBots(name);
+});
+$("#botNameInput").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter")$("#btnStartBots").click();
 });
 $("#btnAddPlayer").addEventListener("click",function(){
   if(localNames.length<8){localNames.push("");SFX.pop();renderLocalSetup();
