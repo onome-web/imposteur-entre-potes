@@ -18,13 +18,13 @@
   --r:22px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
 img,svg{max-width:100%}
 button{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--violet-d);outline-offset:3px}
 body{
   margin:0; color:var(--ink); font-family:"Archivo",system-ui,sans-serif;
-  background:#f2efff; min-height:100dvh; overflow-x:hidden;
+  background:#f2efff; min-height:100dvh; overflow-x:clip;
   padding-top:calc(env(safe-area-inset-top,0px) + 10px);
   padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
 }
@@ -34,7 +34,7 @@ input{font-family:inherit}
 ::selection{background:var(--yellow)}
 
 /* fond pastel animé */
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:
   radial-gradient(circle at 15% 10%,#ffe3f0 0,transparent 42%),
   radial-gradient(circle at 88% 18%,#d8f3ff 0,transparent 45%),
   radial-gradient(circle at 50% 95%,#e2ffe9 0,transparent 50%),#f2efff}
@@ -77,7 +77,7 @@ body.light .bg::after{display:none}
 .card{background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r);
   box-shadow:var(--shadow);padding:20px}
 .case{border:2.5px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);
-  padding:20px;transform-style:preserve-3d;will-change:transform}
+  padding:20px}
 body.light .card,body.light .case{box-shadow:3px 3px 0 var(--ink)}
 .c-violet{background:var(--violet);color:#fff}
 .c-pink{background:var(--pink);color:var(--ink)}
@@ -253,10 +253,7 @@ body.light .clue.new{animation:none}
   align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;
   transition:transform .1s,box-shadow .1s,background .15s}
 .mic-btn svg{width:52px;height:52px;pointer-events:none}
-.mic-btn.rec{background:#d92b2b;transform:scale(1.07);box-shadow:0 3px 0 var(--ink),0 0 0 10px rgba(255,90,90,.35);
-  animation:recPulse .8s ease-in-out infinite}
-@keyframes recPulse{50%{box-shadow:0 3px 0 var(--ink),0 0 0 18px rgba(255,90,90,.18)}}
-body.light .mic-btn.rec{animation:none}
+.mic-btn.rec{background:#d92b2b;transform:scale(1.07);box-shadow:0 3px 0 var(--ink),0 0 0 10px rgba(255,90,90,.35)}
 .mic-hint{font-weight:800;margin:14px 0 4px;font-size:1.05rem}
 .rec-bar{height:14px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;
   overflow:hidden;max-width:340px;margin:10px auto 0}
@@ -317,15 +314,21 @@ body.light .reveal-hero .big-ava{animation:none}
 .crown{width:26px;height:26px;flex:none}
 
 /* divers */
+/* toast masqué = invisible ET sans clics : avant, la pilule vide
+   dépassait en bas de l'écran et bloquait les boutons dessous */
 .toast{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);
-  transform:translate(-50%,140%);z-index:60;background:var(--ink);color:#fff;font-weight:800;
+  transform:translate(-50%,160%);z-index:60;background:var(--ink);color:#fff;font-weight:800;
   border:2.5px solid var(--ink);border-radius:16px;padding:14px 20px;box-shadow:5px 5px 0 rgba(33,29,51,.35);
-  max-width:min(92vw,480px);text-align:center;transition:transform .35s cubic-bezier(.2,1.4,.4,1);line-height:1.4}
-.toast.show{transform:translate(-50%,0)}
+  max-width:min(92vw,480px);text-align:center;line-height:1.4;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s,visibility 0s .35s}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;
+  transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
-.confetti i{position:absolute;top:-16px;width:11px;height:16px;border:2px solid rgba(33,29,51,.55);
-  animation:fall linear forwards}
+.confetti i{position:absolute;top:-32px;width:11px;height:16px;border:2px solid rgba(33,29,51,.55);
+  animation:fall linear both}
 @keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+.waiting-dots{display:inline-block;width:1.15em;text-align:left}
 .waiting-dots::after{content:"";animation:dots 1.4s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .host-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
@@ -346,17 +349,22 @@ body.light .spin{animation-duration:1.6s}
 
 
 /* ================================================================
-   MODE PUISSANT : beaucoup plus d'animations
-   Tout ce bloc ne s'applique que si l'appareil n'est PAS détecté
-   faible (body sans .light). Dès que le mode réduit automatique
-   s'active, ces animations disparaissent et le jeu redevient léger.
+   PC PUISSANT : beaucoup plus d'animations
+   Tout ce bloc ne s'applique que sur PC assez puissant (body sans
+   .light). Sur téléphone (body.phone.light) et sur PC faible
+   (body.light), ces animations disparaissent : pas de particules,
+   pas de formes flottantes, pas de parallaxe, pas de boucles, pas
+   de confettis denses. Le téléphone garde seulement des retours
+   courts au toucher et des transitions légères (bloc plus bas).
    Les zones de lecture (indices, votes) n'ont que des entrées et
    des réactions au toucher, jamais de mouvement permanent gênant.
    ================================================================ */
 
 /* ----- fond en couches : dégradés qui dérivent, grille qui glisse,
          formes qui morphent, particules flottantes (JS) ----- */
-body:not(.light) .bg{transition:transform .35s ease-out}
+/* pas de transition sur le fond : la parallaxe suit la souris en
+   rAF, une transition la faisait courir après le curseur en retard */
+body:not(.light) .tilt{will-change:transform}
 body:not(.light) .bg::before{content:"";position:absolute;inset:-22%;
   background:
     radial-gradient(circle at 22% 28%,rgba(255,107,157,.34) 0,transparent 34%),
@@ -374,9 +382,9 @@ body:not(.light) .blob.b3{animation-duration:7.2s;animation-delay:-4s}
 body:not(.light) .blob.b4{animation-duration:9s;animation-delay:-1s}
 @keyframes blobMorph{
   0%{transform:translate3d(0,0,0) rotate(0deg) scale(1,1)}
-  50%{transform:translate3d(14px,-26px,0) rotate(24deg) scale(1.16,.92)}
-  100%{transform:translate3d(-10px,12px,0) rotate(-16deg) scale(.92,1.1)}}
-.fx-shape{position:absolute;pointer-events:none;opacity:.8;will-change:transform;
+  50%{transform:translate3d(9px,-16px,0) rotate(15deg) scale(1.09,.95)}
+  100%{transform:translate3d(-7px,8px,0) rotate(-10deg) scale(.95,1.06)}}
+.fx-shape{position:absolute;pointer-events:none;opacity:.55;will-change:transform;
   animation:shapeFloat 7s ease-in-out infinite alternate}
 .fx-star{clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
 .fx-plus{clip-path:polygon(38% 0,62% 0,62% 38%,100% 38%,100% 62%,62% 62%,62% 100%,38% 100%,38% 62%,0 62%,0 38%,38% 38%)}
@@ -384,13 +392,13 @@ body:not(.light) .blob.b4{animation-duration:9s;animation-delay:-1s}
 .fx-ring{border:3.5px solid;border-radius:50%;background:transparent}
 .fx-dot{border:2px solid var(--ink);border-radius:50%}
 @keyframes shapeFloat{
-  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:.55}
-  50%{transform:translate3d(var(--drift,18px),-38px,0) rotate(170deg) scale(1.22);opacity:.95}
-  100%{transform:translate3d(calc(var(--drift,18px)*-1),14px,0) rotate(330deg) scale(.88);opacity:.6}}
+  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:.4}
+  50%{transform:translate3d(var(--drift,12px),-24px,0) rotate(170deg) scale(1.14);opacity:.75}
+  100%{transform:translate3d(calc(var(--drift,12px)*-1),10px,0) rotate(330deg) scale(.9);opacity:.45}}
 
 /* ----- entrées en cascade et transitions d'écran ----- */
 body:not(.light) .screen.active{animation:screenIn .45s cubic-bezier(.2,1.3,.35,1) backwards}
-@keyframes screenIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
 body:not(.light) .pop-in{animation:cascadePop .55s cubic-bezier(.2,1.55,.35,1) backwards}
 @keyframes cascadePop{from{opacity:0;transform:translateY(26px) scale(.94) rotate(-.6deg)}
   60%{opacity:1;transform:translateY(-4px) scale(1.012) rotate(.3deg)}to{opacity:1;transform:none}}
@@ -448,39 +456,59 @@ body:not(.light) .score-row:nth-child(6),body:not(.light) .vote-line:nth-child(6
 body:not(.light) .score-row:nth-child(7),body:not(.light) .vote-line:nth-child(7){animation-delay:.35s}
 body:not(.light) .score-row:nth-child(8),body:not(.light) .vote-line:nth-child(8){animation-delay:.42s}
 body:not(.light) .score-row:nth-child(9),body:not(.light) .vote-line:nth-child(9){animation-delay:.49s}
+/* Le salon et la partie se re-rendent à chaque mise à jour (prêt,
+   vote choisi, indice reçu…). Sans ce garde-fou, toutes les entrées
+   en cascade repartaient de zéro à chaque fois : panneau qui saute,
+   cartes de vote invisibles en décalé, mot secret qui clignote.
+   La cascade ne joue qu'au premier rendu d'une phase (voir render()),
+   ensuite l'écran reste stable et seules les boucles continuent. */
+body.rerender .pop-in,body.rerender .panel-title,body.rerender .notice,
+body.rerender .game-top .pill,body.rerender .players .prow,
+body.rerender .strip .pchip:not(.turn),body.rerender .vote-grid .vote-card:not(.sel),
+body.rerender .score-row,body.rerender .vote-line,
+body.rerender .secret .word,body.rerender .reveal-hero .word-line b{animation:none}
 
 /* ----- titre vivant, masque qui cligne des yeux ----- */
 body:not(.light) .hero h1{animation:titleAlive 3.2s ease-in-out infinite;transform-origin:left center}
+/* ombre fixe : l'animer repeignait le titre à chaque image et
+   faisait clignoter les couleurs derrière le texte */
+body:not(.light) .hero h1,body:not(.light) .reveal-hero h2{
+  text-shadow:3px 3px 0 var(--pink),6px 6px 0 rgba(33,29,51,.30)}
 @keyframes titleAlive{
-  0%,100%{transform:rotate(-.7deg) scale(1);text-shadow:3px 3px 0 var(--pink),6px 6px 0 rgba(33,29,51,.35)}
-  50%{transform:rotate(.7deg) scale(1.025);text-shadow:-3px 3px 0 var(--yellow),-6px 6px 0 rgba(33,29,51,.35)}}
+  0%,100%{transform:rotate(-.45deg) scale(1)}
+  50%{transform:rotate(.45deg) scale(1.014)}}
 body:not(.light) .hero p{animation:cascadeUp .55s .15s cubic-bezier(.2,1.5,.35,1) backwards}
 body:not(.light) .hero .mask{animation:maskAlive 3.4s ease-in-out infinite;
   filter:drop-shadow(5px 6px 0 rgba(33,29,51,.35))}
-@keyframes maskAlive{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}
-  50%{transform:translateY(-14px) rotate(4deg) scale(1.05)}}
+@keyframes maskAlive{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}
+  50%{transform:translateY(-10px) rotate(3deg) scale(1.03)}}
 body:not(.light) .mask-eye{transform-box:fill-box;transform-origin:center;animation:maskBlink 4.2s ease-in-out infinite}
 @keyframes maskBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
 body:not(.light) .mask-star{transform-box:fill-box;transform-origin:center;animation:starPulse 1.8s ease-in-out infinite}
 @keyframes starPulse{50%{transform:scale(1.45) rotate(40deg)}}
 body:not(.light) .panel-title{animation:cascadeUp .45s cubic-bezier(.2,1.6,.35,1) backwards}
 
-/* ----- reflet brillant qui traverse cases, boutons et cartes ----- */
+/* ----- reflet brillant : en boucle lente sur l'accueil seulement.
+   Avant, il traversait tous les boutons et cartes de vote en
+   permanence : texte qui clignote et dizaines de calques animés.
+   Boutons et cartes ne brillent plus qu'au survol (plus bas). ----- */
 body:not(.light) .case,body:not(.light) .btn,body:not(.light) .mode-card,
 body:not(.light) .vote-card,body:not(.light) .step{position:relative;overflow:hidden}
 body:not(.light) .case::after,body:not(.light) .btn::after,body:not(.light) .mode-card::after,
 body:not(.light) .vote-card::after,body:not(.light) .step::after{
   content:"";position:absolute;top:-70%;bottom:-70%;left:-25%;width:42%;pointer-events:none;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
-  transform:translateX(-260%) rotate(14deg);animation:shineSweep 4.6s ease-in-out infinite}
-body:not(.light) .home-grid .case:nth-child(2)::after{animation-delay:1.1s}
-body:not(.light) .home-grid .case:nth-child(3)::after{animation-delay:2.2s}
-body:not(.light) .home-grid .case:nth-child(4)::after{animation-delay:3.3s}
-body:not(.light) .btn::after{animation-duration:3.6s}
-body:not(.light) .vote-card::after{animation-duration:5.2s}
-body:not(.light) .vote-card.sel::after{animation-duration:1.6s}
-@keyframes shineSweep{0%,55%{transform:translateX(-260%) rotate(14deg)}
-  85%,100%{transform:translateX(430%) rotate(14deg)}}
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);
+  transform:translateX(-260%) rotate(14deg)}
+body:not(.light) .hero::after,body:not(.light) .home-grid .case::after{
+  animation:shineSweep 7s ease-in-out infinite}
+body:not(.light) .home-grid .case:nth-child(1)::after{animation-delay:1.4s}
+body:not(.light) .home-grid .case:nth-child(2)::after{animation-delay:2.8s}
+body:not(.light) .home-grid .case:nth-child(3)::after{animation-delay:4.2s}
+body:not(.light) .home-grid .case:nth-child(4)::after{animation-delay:5.6s}
+@keyframes shineSweep{0%,72%{transform:translateX(-260%) rotate(14deg)}
+  92%,100%{transform:translateX(430%) rotate(14deg)}}
+@keyframes shineOnce{from{transform:translateX(-260%) rotate(14deg)}
+  to{transform:translateX(430%) rotate(14deg)}}
 
 /* ----- boutons, cases, icônes : rebond et vie ----- */
 body:not(.light) .btn{transition:transform .16s cubic-bezier(.2,1.8,.4,1),box-shadow .16s,filter .15s}
@@ -500,31 +528,34 @@ body:not(.light) .steps .num{animation:numBounce 2.2s ease-in-out infinite}
 body:not(.light) .steps .step:nth-child(2) .num{animation-delay:.35s}
 body:not(.light) .steps .step:nth-child(3) .num{animation-delay:.7s}
 @keyframes numBounce{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-6px) rotate(5deg) scale(1.1)}}
-body:not(.light) .status .dot{animation:dotPulse 1.5s ease-in-out infinite}
+/* le point ne pulse que pendant la connexion, pas en permanence */
+body:not(.light) .status .dot.pulse{animation:dotPulse 1.1s ease-in-out infinite}
 @keyframes dotPulse{50%{transform:scale(1.45)}}
 body:not(.light) .pill svg{animation:iconWiggle 2.8s ease-in-out infinite}
 body:not(.light) .field{transition:transform .18s cubic-bezier(.2,1.8,.4,1),border-color .15s,box-shadow .15s}
-body:not(.light) .field:focus{transform:scale(1.018) rotate(-.3deg)}
+body:not(.light) .field:focus{transform:scale(1.01)}
 body:not(.light) .link-btn{transition:transform .18s cubic-bezier(.2,1.8,.4,1)}
 body:not(.light) .link-btn:active{transform:scale(.93)}
 
 /* ----- badges et sélections qui pulsent ----- */
-body:not(.light) .chip.sel{animation:chipPulse 1.5s ease-in-out infinite}
-@keyframes chipPulse{50%{box-shadow:3px 3px 0 var(--ink),0 0 0 6px rgba(124,92,255,.35);transform:translateY(-2px) rotate(-1deg)}}
+body:not(.light) .chip.sel{animation:chipPulse 1.5s ease-in-out infinite;
+  box-shadow:3px 3px 0 var(--ink),0 0 0 4px rgba(124,92,255,.32)}
+@keyframes chipPulse{50%{transform:translateY(-2px) rotate(-1deg)}}
 body:not(.light) .chip.sel svg{animation:iconWiggle 1.4s ease-in-out infinite}
-body:not(.light) .mode-card.sel{animation:modeSel 1.7s ease-in-out infinite}
-@keyframes modeSel{50%{transform:rotate(1deg) scale(1.035);box-shadow:5px 5px 0 var(--ink),0 0 0 6px rgba(255,201,60,.45)}}
-body:not(.light) .vote-card.sel{animation:selPulse 1.15s ease-in-out infinite}
-@keyframes selPulse{50%{transform:rotate(1.2deg) scale(1.07);box-shadow:5px 5px 0 var(--ink),0 0 0 8px rgba(255,90,90,.4)}}
+body:not(.light) .mode-card.sel{animation:modeSel 1.7s ease-in-out infinite;
+  box-shadow:4px 4px 0 var(--ink),0 0 0 4px rgba(255,201,60,.5)}
+@keyframes modeSel{50%{transform:rotate(.7deg) scale(1.02)}}
+body:not(.light) .vote-card.sel{animation:selPulse 1.15s ease-in-out infinite;z-index:1;
+  box-shadow:4px 4px 0 var(--ink),0 0 0 5px rgba(255,90,90,.45)}
+@keyframes selPulse{50%{transform:rotate(.8deg) scale(1.03)}}
 body:not(.light) .vote-card.sel .ava{animation:avatarWiggle .8s ease-in-out infinite}
 body:not(.light) .tag.ready{animation:tagPulse 1.4s ease-in-out infinite}
 @keyframes tagPulse{50%{transform:scale(1.12) rotate(-2deg)}}
 body:not(.light) .bot-tag{animation:tagPulse 2s ease-in-out infinite;display:inline-block}
-body:not(.light) .pchip.turn{animation:turnBounce .85s ease-in-out infinite}
-@keyframes turnBounce{0%,100%{transform:translateY(0) rotate(-1.4deg) scale(1.03);
-    box-shadow:3px 3px 0 var(--ink),0 0 0 0 rgba(255,201,60,.65)}
-  50%{transform:translateY(-7px) rotate(1.4deg) scale(1.07);
-    box-shadow:4px 6px 0 var(--ink),0 0 0 9px rgba(255,201,60,0)}}
+body:not(.light) .pchip.turn{animation:turnBounce .85s ease-in-out infinite;
+  box-shadow:3px 3px 0 var(--ink),0 0 0 4px rgba(255,201,60,.55)}
+@keyframes turnBounce{0%,100%{transform:translateY(0) rotate(-1deg) scale(1.02)}
+  50%{transform:translateY(-4px) rotate(1deg) scale(1.04)}}
 body:not(.light) .pchip.turn .ava{animation:avatarWiggle .7s ease-in-out infinite}
 @keyframes avatarWiggle{0%,100%{transform:rotate(-9deg) scale(1.05)}50%{transform:rotate(9deg) scale(1.16)}}
 body:not(.light) .pchip .score{animation:scorePop .5s cubic-bezier(.2,1.8,.4,1) backwards}
@@ -536,28 +567,27 @@ body:not(.light) .code-big span:nth-child(2){animation-delay:.13s}
 body:not(.light) .code-big span:nth-child(3){animation-delay:.26s}
 body:not(.light) .code-big span:nth-child(4){animation-delay:.39s}
 body:not(.light) .code-big span:nth-child(5){animation-delay:.52s}
-@keyframes codeBounce{0%,100%{transform:translateY(0) rotate(-2.5deg)}
-  50%{transform:translateY(-9px) rotate(2.5deg) scale(1.07)}}
+@keyframes codeBounce{0%,100%{transform:translateY(0) rotate(-1.8deg)}
+  50%{transform:translateY(-5px) rotate(1.8deg) scale(1.04)}}
 
 /* ----- carte secrète : flotte, brille, mot qui explose ----- */
 body:not(.light) .secret{animation:secretFloat 3.6s ease-in-out infinite}
-@keyframes secretFloat{0%,100%{transform:translateY(0) rotate(-.8deg)}
-  50%{transform:translateY(-9px) rotate(.8deg)}}
+@keyframes secretFloat{0%,100%{transform:translateY(0) rotate(-.5deg)}
+  50%{transform:translateY(-5px) rotate(.5deg)}}
 body:not(.light) .secret-inner{transition:transform .85s cubic-bezier(.25,1.65,.4,1)}
 body:not(.light) .secret-face{overflow:hidden}
 body:not(.light) .secret-back{position:relative}
 body:not(.light) .secret-face::before{content:"";position:absolute;top:-70%;bottom:-70%;left:-25%;width:42%;
   pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
-  transform:translateX(-260%) rotate(14deg);animation:shineSweep 3.4s ease-in-out infinite}
+  transform:translateX(-260%) rotate(14deg);animation:shineSweep 5.5s ease-in-out infinite}
 body:not(.light) .secret-back svg{animation:maskAlive 3s ease-in-out infinite}
 body:not(.light) .secret .word{animation:wordPop .65s .3s cubic-bezier(.2,1.9,.35,1) backwards}
 @keyframes wordPop{from{opacity:0;transform:scale(.35) rotate(-7deg)}
   65%{opacity:1;transform:scale(1.16) rotate(2.5deg)}to{opacity:1;transform:none}}
-body:not(.light) .secret-front.imp{animation:impAlarm 1.25s ease-in-out infinite}
-@keyframes impAlarm{50%{box-shadow:6px 6px 0 var(--ink),0 0 0 10px rgba(255,90,90,.42)}}
+body:not(.light) .secret-front.imp{box-shadow:6px 6px 0 var(--ink),0 0 0 6px rgba(255,90,90,.4)}
 body:not(.light) .secret-front.imp svg{animation:impShake .9s ease-in-out infinite}
-@keyframes impShake{0%,100%{transform:rotate(-5deg)}25%{transform:rotate(5deg) translateY(-4px)}
-  50%{transform:rotate(-5deg) scale(1.07)}75%{transform:rotate(5deg)}}
+@keyframes impShake{0%,100%{transform:rotate(-4deg)}25%{transform:rotate(4deg) translateY(-3px)}
+  50%{transform:rotate(-4deg) scale(1.05)}75%{transform:rotate(4deg)}}
 body:not(.light) .theme-tag{animation:tagPulse 2s ease-in-out infinite;display:inline-block}
 
 /* ----- indices : arrivée spectaculaire, lecture tranquille ----- */
@@ -567,22 +597,23 @@ body:not(.light) .clue.new{animation:cluePop .7s cubic-bezier(.2,1.7,.35,1)}
 body:not(.light) .clue.new .ava{animation:avatarSpin .7s cubic-bezier(.2,1.6,.35,1)}
 @keyframes avatarSpin{from{transform:rotate(-260deg) scale(.4)}to{transform:none}}
 body:not(.light) .clue .play{animation:playPulse 1.8s ease-in-out infinite}
-@keyframes playPulse{50%{box-shadow:3px 3px 0 var(--ink),0 0 0 7px rgba(47,208,140,.38);transform:scale(1.045)}}
+body:not(.light) .clue .play{box-shadow:3px 3px 0 var(--ink),0 0 0 4px rgba(47,208,140,.35)}
+@keyframes playPulse{50%{transform:scale(1.03)}}
 body:not(.light) .speaking{animation:speakingPulse 1.1s ease-in-out infinite}
-@keyframes speakingPulse{50%{transform:scale(1.02) rotate(-.4deg);box-shadow:4px 4px 0 var(--ink),0 0 0 7px rgba(47,208,140,.35)}}
+@keyframes speakingPulse{50%{transform:scale(1.012) rotate(-.3deg)}}
 body:not(.light) .bars i{animation-duration:.48s}
 body:not(.light) .bot-thinking{animation:speakingPulse 1.2s ease-in-out infinite}
 
 /* ----- micro : anneaux qui respirent ----- */
 body:not(.light) .mic-btn{position:relative;z-index:0;animation:micBreath 1.9s ease-in-out infinite}
-@keyframes micBreath{50%{transform:scale(1.045)}}
+@keyframes micBreath{50%{transform:scale(1.03)}}
 body:not(.light) .mic-btn::before,body:not(.light) .mic-btn::after{
   content:"";position:absolute;inset:-3px;border:3.5px solid rgba(255,90,90,.75);border-radius:50%;
   z-index:-1;pointer-events:none;animation:micRing 1.9s ease-out infinite}
 body:not(.light) .mic-btn::after{animation-delay:.95s}
-@keyframes micRing{from{transform:scale(1);opacity:.85}to{transform:scale(1.55);opacity:0}}
+@keyframes micRing{from{transform:scale(1);opacity:.8}to{transform:scale(1.38);opacity:0}}
 body:not(.light) .mic-btn.rec{animation:micRec .55s ease-in-out infinite}
-@keyframes micRec{50%{transform:scale(1.13) rotate(-2deg)}}
+@keyframes micRec{50%{transform:scale(1.1) rotate(-1.5deg)}}
 body:not(.light) .mic-btn.rec::before,body:not(.light) .mic-btn.rec::after{animation-duration:.95s}
 body:not(.light) .mic-btn.rec::after{animation-delay:.47s}
 body:not(.light) .rec-bar i,body:not(.light) .level-bar i{
@@ -605,12 +636,12 @@ body:not(.light) .reveal-hero{animation:revealIn .8s cubic-bezier(.2,1.65,.35,1)
 @keyframes revealIn{from{opacity:0;transform:scale(.82) rotate(-2.5deg) translateY(30px)}
   60%{opacity:1;transform:scale(1.03) rotate(1deg) translateY(-5px)}to{opacity:1;transform:none}}
 body:not(.light) .reveal-hero .big-ava{animation:bigAva 2.3s ease-in-out infinite}
-@keyframes bigAva{0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}
-  50%{transform:translateY(-13px) rotate(5deg) scale(1.07)}}
+@keyframes bigAva{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}
+  50%{transform:translateY(-9px) rotate(4deg) scale(1.04)}}
 body:not(.light) .reveal-hero h2{animation:titleAlive 2.8s ease-in-out infinite}
 body:not(.light) .reveal-hero .word-line b{animation:wordPop .6s .35s cubic-bezier(.2,1.9,.35,1) backwards;display:inline-block}
 body:not(.light) .crown{animation:crownWiggle 1.5s ease-in-out infinite;transform-origin:50% 90%}
-@keyframes crownWiggle{0%,100%{transform:rotate(-11deg) translateY(0)}50%{transform:rotate(11deg) translateY(-4px) scale(1.14)}}
+@keyframes crownWiggle{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(9deg) translateY(-3px) scale(1.1)}}
 body:not(.light) .score-row.first .rank{animation:numBounce 1.6s ease-in-out infinite}
 body:not(.light) .vote-line .pts{animation:scorePop .55s cubic-bezier(.2,1.9,.35,1) backwards}
 body:not(.light) .spin{animation:spinBounce .75s cubic-bezier(.3,1.4,.4,1) infinite}
@@ -639,33 +670,57 @@ body:not(.light) .confetti i{animation-name:confettiFall;will-change:transform,o
   animation:trailFade .75s ease-out forwards}
 @keyframes trailFade{from{transform:translateY(0) rotate(0) scale(1);opacity:.95}
   to{transform:translateY(-26px) rotate(150deg) scale(.15);opacity:0}}
-.fx-flash{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;
-  border:6px solid;pointer-events:none;animation:fxFlash .9s ease-out forwards}
-@keyframes fxFlash{from{transform:scale(.25);opacity:.95}to{transform:scale(2.6);opacity:0}}
+.fx-flash{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;
+  border:5px solid;pointer-events:none;animation:fxFlash .8s ease-out forwards}
+@keyframes fxFlash{from{transform:scale(.25);opacity:.9}to{transform:scale(2);opacity:0}}
 
 /* ----- survol (souris seulement) : soulève, incline, fait rebondir ----- */
 @media (hover:hover) and (pointer:fine){
-  body:not(.light) .btn:hover{transform:translateY(-3px) rotate(-.6deg) scale(1.02);
-    box-shadow:5px 7px 0 var(--ink)}
-  body:not(.light) .btn:hover svg{transform:rotate(-10deg) scale(1.22)}
+  body:not(.light) .btn:hover{transform:translateY(-2px) rotate(-.4deg) scale(1.015);
+    box-shadow:5px 6px 0 var(--ink)}
+  body:not(.light) .btn:hover svg{transform:rotate(-10deg) scale(1.2)}
+  body:not(.light) .btn:hover::after,body:not(.light) .mode-card:hover::after,
+  body:not(.light) .vote-card:hover::after,body:not(.light) .step:hover::after{
+    animation:shineOnce .65s ease-out}
   body:not(.light) .btn:active{transform:translate(3px,3px) scale(.965);box-shadow:1px 1px 0 var(--ink)}
-  body:not(.light) .chip:hover{transform:translateY(-3px) rotate(-1.4deg) scale(1.045)}
-  body:not(.light) .chip:hover svg{transform:rotate(-12deg) scale(1.2)}
+  body:not(.light) .chip:hover{transform:translateY(-2px) rotate(-1deg) scale(1.03)}
+  body:not(.light) .chip:hover svg{transform:rotate(-12deg) scale(1.18)}
   body:not(.light) .chip svg{transition:transform .2s cubic-bezier(.2,1.8,.4,1)}
-  body:not(.light) .mode-card:hover{transform:translateY(-4px) rotate(-1deg) scale(1.025)}
-  body:not(.light) .mode-card.sel:hover{transform:rotate(1deg) scale(1.045)}
-  body:not(.light) .vote-card:hover{transform:translateY(-5px) rotate(-1.6deg) scale(1.045);
-    box-shadow:5px 7px 0 var(--ink)}
+  body:not(.light) .mode-card:hover{transform:translateY(-3px) rotate(-.7deg) scale(1.015)}
+  body:not(.light) .vote-card:hover{transform:translateY(-3px) rotate(-1deg) scale(1.02);
+    box-shadow:5px 6px 0 var(--ink)}
   body:not(.light) .vote-card:hover .ava{animation:avatarWiggle .65s ease-in-out infinite}
-  body:not(.light) .vote-card.sel:hover{transform:rotate(1.2deg) scale(1.08)}
-  body:not(.light) .step:hover{transform:translateY(-5px) rotate(-1.2deg) scale(1.025)}
-  body:not(.light) .prow:hover{transform:translateX(5px) rotate(-.5deg)}
-  body:not(.light) .clue:hover{transform:translateX(4px) rotate(-.4deg)}
-  body:not(.light) .tgl:hover{transform:translateY(-2px) rotate(-2deg) scale(1.05)}
+  body:not(.light) .step:hover{transform:translateY(-3px) rotate(-.8deg) scale(1.015)}
+  body:not(.light) .prow:hover{transform:translateX(4px) rotate(-.4deg)}
+  body:not(.light) .clue:hover{transform:translateX(3px) rotate(-.3deg)}
+  body:not(.light) .tgl:hover{transform:translateY(-2px) rotate(-1.5deg) scale(1.04)}
   body:not(.light) .tgl:hover svg{animation:iconWiggle .7s ease-in-out infinite}
-  body:not(.light) .link-btn:hover{transform:scale(1.07) rotate(-1deg)}
+  body:not(.light) .link-btn:hover{transform:scale(1.05) rotate(-1deg)}
   body:not(.light) .secret-back:hover{filter:brightness(1.07)}
 }
+/* pendant l'inclinaison à la souris, aucune transition : sinon
+   l'élément court après le curseur avec retard et semble coincé */
+body:not(.light) .tilting{transition:none !important}
+
+/* ================================================================
+   TÉLÉPHONE : niveau max désactivé, jeu fluide
+   Aucune boucle décorative, aucune particule, aucun confetti :
+   seulement des retours courts au toucher (le bouton s'enfonce)
+   et des transitions légères (entrée douce, carte secrète qui se
+   retourne, barre de vote qui avance). Le son et les vibrations
+   restent, c'est eux qui font la fête sur téléphone.
+   ================================================================ */
+body.phone .case{will-change:auto}
+body.phone.light .pop-in{animation:phoneIn .28s ease-out both}
+body.phone.light .clue.new{animation:phoneIn .28s ease-out}
+@keyframes phoneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.phone.light .secret-inner{transition:transform .45s ease}
+body.phone .vote-progress i{transition:width .35s ease}
+body.phone .btn:active{transform:translate(3px,3px) scale(.98)}
+body.phone .chip:active,body.phone .tgl:active{transform:translate(2px,2px) scale(.96)}
+body.phone .vote-card:active{transform:translate(2px,2px) scale(.97)}
+body.phone .mode-card:active{transform:scale(.98)}
+body.phone .link-btn:active{transform:scale(.96)}
 
 /* ---------- grand écran : on profite de la place ---------- */
 @media (min-width:1024px){
@@ -767,6 +822,8 @@ body:not(.light) .confetti i{animation-name:confettiFall;will-change:transform,o
 }
 @media (prefers-reduced-motion:reduce){
   .blob,.hero .mask,.pchip.turn,.bars i,.reveal-hero .big-ava{animation:none}
+  body.phone.light .pop-in,body.phone.light .clue.new{animation:none}
+  body.phone.light .secret-inner{transition:none}
   body:not(.light) *,body:not(.light) *::before,body:not(.light) *::after{
     animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
@@ -774,18 +831,38 @@ body:not(.light) .confetti i{animation-name:confettiFall;will-change:transform,o
 </head>
 <body>
 <script>
-/* Mode réduit automatique : seulement si l'appareil n'est pas assez
-   puissant. Détection avant le premier affichage pour éviter un flash
-   d'animations sur un appareil faible ; sinon, mode complet comme avant.
-   La fluidité réelle est ensuite surveillée dans le script principal. */
+/* Animations max seulement sur PC puissant, aucun bouton :
+   - téléphone : toujours en mode léger (retours courts au toucher et
+     transitions légères, pas de particules ni de boucles), parce que
+     le niveau max rame sur téléphone ;
+   - PC faible ou animations réduites demandées : mode réduit
+     automatique ;
+   - PC puissant : animations max, fluidité surveillée ensuite dans
+     le script principal.
+   Détection avant le premier affichage pour éviter un flash
+   d'animations lourdes sur téléphone ou PC faible. */
 (function(){
   try{
-    var reason=null;
-    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)reason="motion";
+    var reason=null,isPhone=false;
+    var coarse=!!(window.matchMedia
+      &&window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+    var uaMobile=!!(navigator.userAgentData&&navigator.userAgentData.mobile);
+    var phoneUA=/iPhone|iPod|Android.*Mobile|Windows Phone/i
+      .test(navigator.userAgent||"");
+    var smallSide=Math.min(
+      (window.screen&&screen.width)||window.innerWidth||9999,
+      (window.screen&&screen.height)||window.innerHeight||9999);
+    /* téléphone = appareil mobile, ou tactile sans souris avec un
+       petit écran (une tablette ou un PC tactile gardent le niveau
+       max, sous surveillance de fluidité) */
+    isPhone=uaMobile||phoneUA||(coarse&&smallSide<=600);
+    if(isPhone)reason="phone";
+    else if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)reason="motion";
     else if(navigator.deviceMemory&&navigator.deviceMemory<=2)reason="weak";
     else if(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)reason="weak";
     else if(navigator.connection&&navigator.connection.saveData)reason="weak";
     if(reason){
+      if(isPhone)document.body.classList.add("phone");
       document.body.classList.add("light");
       window.__autoLight=true;
       window.__autoLightReason=reason;
@@ -1071,11 +1148,12 @@ var THEMES={
 };
 var PLAYER_COLORS=["#ffc93c","#ff6b9d","#3db9f2","#2fd08c","#ff8a3d","#b79cff","#ff5a5a","#7ee0d2"];
 
-/* ---------- réglages son / vibrations / mode réduit automatique ---------- */
-/* Pas de bouton : le mode réduit ne s'active que si l'appareil n'est pas
-   assez puissant (détection au démarrage + fluidité mesurée ci-dessous).
-   Sur un appareil assez puissant, tout reste comme avant : animations,
-   inclinaison des cases, confettis. */
+/* ---------- réglages son / vibrations / animations selon l'appareil ---------- */
+/* Pas de bouton : animations max seulement sur PC puissant.
+   Téléphone = toujours léger (retours au toucher, transitions douces).
+   PC faible = mode réduit automatique (détection au démarrage +
+   fluidité mesurée ci-dessous). PC puissant = tout : animations,
+   inclinaison des cases, particules, confettis. */
 var setSound=true,setVibe=true;
 var setLight=!!window.__autoLight;
 var autoLightReason=window.__autoLightReason||null;
@@ -1126,14 +1204,17 @@ function toast(msg,ms){
   var t=$("#toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show")},ms||3200);
 }
+var confettiToken=0;
 function confetti(){
   if(setLight)return;
+  var token=++confettiToken;
   var box=$("#confetti");box.innerHTML="";
   var cols=["#ffc93c","#ff6b9d","#3db9f2","#2fd08c","#ff8a3d","#7c5cff","#ff5a5a","#7ee0d2"];
-  /* trois vagues, formes variées : rectangles, ronds, étoiles, rubans */
-  for(var i=0;i<175;i++){
+  /* trois vagues, formes variées : rectangles, ronds, étoiles, rubans.
+     120 pièces : festif sans couvrir tout le texte ni faire ramer */
+  for(var i=0;i<120;i++){
     var p=document.createElement("i");
-    var wave=i<75?0:(i<130?0.55:1.15);
+    var wave=i<55?0:(i<90?0.55:1.15);
     p.style.left=(Math.random()*100)+"%";
     p.style.background=cols[i%cols.length];
     p.style.animationDuration=(2.4+Math.random()*2.1)+"s";
@@ -1147,16 +1228,17 @@ function confetti(){
     }else if(kind<0.68){p.style.width="7px";p.style.height="26px";p.style.borderRadius="4px"}
     box.appendChild(p);
   }
-  burstFx(window.innerWidth/2,window.innerHeight*0.32,42);
-  setTimeout(function(){burstFx(window.innerWidth*0.16,window.innerHeight*0.45,28)},420);
-  setTimeout(function(){burstFx(window.innerWidth*0.84,window.innerHeight*0.45,28)},700);
-  setTimeout(function(){box.innerHTML=""},6500);
+  burstFx(window.innerWidth/2,window.innerHeight*0.32,30);
+  setTimeout(function(){if(token===confettiToken)burstFx(window.innerWidth*0.16,window.innerHeight*0.45,20)},420);
+  setTimeout(function(){if(token===confettiToken)burstFx(window.innerWidth*0.84,window.innerHeight*0.45,20)},700);
+  setTimeout(function(){if(token===confettiToken)box.innerHTML=""},6500);
 }
 
 /* ================================================================
-   EFFETS DU MODE PUISSANT (jamais en mode réduit)
-   Formes flottantes dans le fond, explosion de particules au
-   toucher, traînée d'étoiles à la souris, parallaxe du fond.
+   EFFETS DU PC PUISSANT (jamais sur téléphone ni en mode réduit :
+   toutes ces fonctions sortent dès que setLight est vrai)
+   Formes flottantes dans le fond, explosion de particules au clic,
+   traînée d'étoiles à la souris, parallaxe du fond.
    ================================================================ */
 var FX_COLORS=["#ffc93c","#ff6b9d","#3db9f2","#2fd08c","#ff8a3d","#7c5cff","#ff5a5a","#7ee0d2"];
 function fxLayer(){
@@ -1171,12 +1253,12 @@ function fxLayer(){
 function burstFx(x,y,count){
   if(setLight)return;
   var layer=fxLayer();
-  if(layer.childElementCount>260)return;
+  if(layer.childElementCount>140)return;
   count=count||14;
   for(var i=0;i<count;i++){
     var p=document.createElement("i");
     var ang=Math.random()*Math.PI*2;
-    var dist=46+Math.random()*118;
+    var dist=40+Math.random()*96;
     p.className="burst-p"+(Math.random()<0.35?" round":Math.random()<0.3?" star":"");
     p.style.left=x+"px";p.style.top=y+"px";
     p.style.background=FX_COLORS[(Math.random()*FX_COLORS.length)|0];
@@ -1199,19 +1281,26 @@ function createFloatingShapes(){
   var bg=document.querySelector(".bg");
   if(!bg||bg.querySelector(".fx-shape"))return;
   var types=["fx-star","fx-ring","fx-plus","fx-dot","fx-tri"];
-  var n=window.innerWidth<680?12:19;
+  var n=14; /* PC puissant seulement : jamais appelé sur téléphone */
   for(var i=0;i<n;i++){
     var sh=document.createElement("i");
     var type=types[i%types.length];
-    var size=10+Math.random()*24;
+    var size=8+Math.random()*13;
     sh.className="fx-shape "+type;
-    sh.style.left=(Math.random()*96)+"%";
-    sh.style.top=(Math.random()*94)+"%";
+    /* placées le long des bords, là où le fond est visible :
+       au centre, elles dépassaient des cartes comme des taches */
+    var side=i%4,x,y;
+    if(side===0){x=Math.random()*4;y=Math.random()*92}
+    else if(side===1){x=94+Math.random()*4;y=Math.random()*92}
+    else if(side===2){x=6+Math.random()*88;y=Math.random()*3}
+    else{x=6+Math.random()*88;y=94+Math.random()*3}
+    sh.style.left=x+"%";
+    sh.style.top=y+"%";
     sh.style.width=size+"px";sh.style.height=size+"px";
     var col=FX_COLORS[i%FX_COLORS.length];
     if(type==="fx-ring")sh.style.borderColor=col;
     else sh.style.background=col;
-    sh.style.setProperty("--drift",((Math.random()*56-28)|0)+"px");
+    sh.style.setProperty("--drift",((Math.random()*32-16)|0)+"px");
     sh.style.animationDuration=(5.5+Math.random()*6)+"s";
     sh.style.animationDelay=(-Math.random()*8)+"s";
     bg.appendChild(sh);
@@ -1221,23 +1310,24 @@ function clearPowerFx(){
   $$(".fx-shape").forEach(function(el){el.remove()});
   var layer=$("#fxLayer");if(layer)layer.innerHTML="";
   var bg=document.querySelector(".bg");if(bg)bg.style.transform="";
-  $$(".tilt,.vote-card,.mode-card,.step").forEach(function(el){el.style.transform=""});
+  $$(".tilt,.vote-card,.mode-card,.step").forEach(function(el){
+    el.style.transform="";el.classList.remove("tilting")});
 }
 /* explosion de particules à chaque toucher / clic */
 document.addEventListener("pointerdown",function(ev){
   if(setLight)return;
   var big=ev.target.closest&&ev.target.closest(".btn,.vote-card,.mode-card,.chip,.secret-back,.mic-btn,.case");
-  burstFx(ev.clientX,ev.clientY,big?18:9);
+  burstFx(ev.clientX,ev.clientY,big?14:7);
 },{passive:true});
 /* traînée d'étoiles + parallaxe du fond, à la souris seulement */
 var trailLast=0,parRaf=0;
 document.addEventListener("pointermove",function(ev){
   if(setLight||ev.pointerType!=="mouse")return;
   var now=Date.now();
-  if(now-trailLast>75){
+  if(now-trailLast>90){
     trailLast=now;
     var layer=fxLayer();
-    if(layer.childElementCount<260){
+    if(layer.childElementCount<140){
       var p=document.createElement("i");
       p.className="trail-p";
       p.style.left=ev.clientX+"px";p.style.top=ev.clientY+"px";
@@ -1254,7 +1344,7 @@ document.addEventListener("pointermove",function(ev){
       if(!bg)return;
       var px=ev.clientX/Math.max(1,window.innerWidth)-0.5;
       var py=ev.clientY/Math.max(1,window.innerHeight)-0.5;
-      bg.style.transform="translate3d("+(-px*16).toFixed(1)+"px,"+(-py*12).toFixed(1)+"px,0) scale(1.045)";
+      bg.style.transform="translate3d("+(-px*10).toFixed(1)+"px,"+(-py*8).toFixed(1)+"px,0) scale(1.03)";
     });
   }
 },{passive:true});
@@ -2918,8 +3008,15 @@ function speakingHtml(){
   }
   return '<div id="speakingBox"></div>';
 }
+var lastAnimKey=null;
 function render(){
   if(recording){renderPending=true;return}
+  /* entrées en cascade seulement quand l'écran/la phase change :
+     les mises à jour dans la même phase (prêt, vote, indice) ne
+     rejouent pas les animations d'entrée, sinon tout clignote */
+  var animKey=curScreen+"|"+(pub?pub.round+"|"+pub.phase+"|"+actorId():"");
+  document.body.classList.toggle("rerender",animKey===lastAnimKey);
+  lastAnimKey=animKey;
   var input=$("#clueInput");
   if(input)ui.clueDraft=input.value;
   if(pub){
@@ -3735,9 +3832,14 @@ $("#tglVibe").addEventListener("click",function(){
   setVibe=!setVibe;renderToggles();vibe(70);
   toast(setVibe?"Vibrations activées":"Vibrations coupées",1800);
 });
-/* inclinaison au curseur (mode puissant, souris seulement) :
-   cases de l'accueil, cartes de vote, modes et étapes suivent la souris */
+/* inclinaison au curseur (PC puissant, souris seulement) :
+   cases de l'accueil, cartes de vote, modes et étapes suivent la souris.
+   Jamais sur une carte sélectionnée : sa boucle de sélection écrase
+   le transform en ligne et l'inclinaison sautait. */
 var tiltEl=null,tiltRaf=0,tiltEv=null;
+function clearTilt(){
+  if(tiltEl){tiltEl.style.transform="";tiltEl.classList.remove("tilting");tiltEl=null}
+}
 document.addEventListener("pointermove",function(ev){
   if(setLight||ev.pointerType!=="mouse")return;
   tiltEv=ev;
@@ -3747,23 +3849,28 @@ document.addEventListener("pointermove",function(ev){
     if(setLight||!tiltEv)return;
     var el=tiltEv.target.closest
       ?tiltEv.target.closest(".tilt,.vote-card,.mode-card,.step"):null;
-    if(tiltEl&&tiltEl!==el){tiltEl.style.transform="";tiltEl=null}
+    if(el&&(el.classList.contains("sel")||!document.contains(el)))el=null;
+    if(tiltEl&&tiltEl!==el)clearTilt();
     if(!el)return;
     tiltEl=el;
+    el.classList.add("tilting");
     var r=el.getBoundingClientRect();
     if(!r.width||!r.height)return;
-    var x=(tiltEv.clientX-r.left)/r.width-0.5;
-    var y=(tiltEv.clientY-r.top)/r.height-0.5;
-    var max=el.classList.contains("tilt")?6:8;
+    var x=Math.max(-0.5,Math.min(0.5,(tiltEv.clientX-r.left)/r.width-0.5));
+    var y=Math.max(-0.5,Math.min(0.5,(tiltEv.clientY-r.top)/r.height-0.5));
+    var max=el.classList.contains("tilt")?3.5:5;
     el.style.transform="perspective(800px) rotateX("+(-y*max).toFixed(2)
-      +"deg) rotateY("+(x*max).toFixed(2)+"deg) translateY(-3px) scale(1.02)";
+      +"deg) rotateY("+(x*max).toFixed(2)+"deg) translateY(-2px) scale(1.012)";
   });
 },{passive:true});
 document.addEventListener("pointerout",function(ev){
-  if(tiltEl&&ev.target===tiltEl&&!tiltEl.contains(ev.relatedTarget)){
-    tiltEl.style.transform="";tiltEl=null;
-  }
+  if(tiltEl&&ev.target===tiltEl&&!tiltEl.contains(ev.relatedTarget))clearTilt();
 },{passive:true});
+/* au scroll ou quand la souris quitte la fenêtre, l'élément incliné
+   ne doit pas rester coincé de travers */
+window.addEventListener("scroll",clearTilt,{passive:true});
+window.addEventListener("resize",clearTilt);
+document.documentElement.addEventListener("mouseleave",clearTilt);
 
 function readName(){
   var input=$("#nameInput");
@@ -3890,16 +3997,17 @@ $("#btnStartLocal").addEventListener("click",function(){
 })();
 
 renderToggles();
-createFloatingShapes();
-if(setLight){
-  /* appareil détecté pas assez puissant dès le démarrage : on prévient */
+createFloatingShapes(); /* ne fait rien sur téléphone ni PC faible */
+if(setLight&&autoLightReason!=="phone"){
+  /* PC détecté pas assez puissant dès le démarrage : on prévient.
+     Sur téléphone, rien à annoncer : le mode léger est la règle. */
   setTimeout(function(){
     toast(autoLightReason==="motion"
       ?"Mode réduit activé automatiquement : les animations sont réduites sur ton appareil."
       :"Mode réduit activé automatiquement : ton appareil n'est pas assez puissant pour toutes les animations, le jeu reste fluide.",5600);
   },700);
-}else{
-  /* appareil assez puissant : mode complet comme avant, sous surveillance */
+}else if(!setLight){
+  /* PC assez puissant : animations max, sous surveillance de fluidité */
   startFpsMonitor();
 }
 relayEnsure();
