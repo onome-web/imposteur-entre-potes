@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<meta name="description" content="Imposteur entre potes : tout le monde reçoit le même mot secret, sauf un imposteur. Indices écrits ou vocaux, puis vote pour démasquer qui bluffe." />
+<meta name="description" content="Imposteur entre potes : tout le monde reçoit le même mot secret, sauf un imposteur. Joue avec tes potes, complète avec des Bots, indices écrits ou vocaux, puis vote pour démasquer qui bluffe." />
 <meta name="theme-color" content="#f2efff" />
 <link rel="icon" href="data:," />
 <title>Imposteur entre potes</title>
@@ -898,7 +898,7 @@ body.phone .link-btn:active{transform:scale(.96)}
     <div class="home-grid">
       <div class="case c-yellow tilt">
         <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Créer un salon</h2>
-        <p class="hint">Tu héberges la partie et tu partages le code à tes potes. Téléphone et PC mélangés, ça marche.</p>
+        <p class="hint">Tu héberges la partie et tu partages le code à tes potes. Pas assez de joueurs&nbsp;? Ajoute des Bots dans le salon pour compléter, jusqu'à 8 joueurs. Téléphone et PC mélangés, ça marche.</p>
         <label class="flabel" for="nameInput">Ton prénom</label>
         <input class="field" id="nameInput" maxlength="14" placeholder="Ex : Léo" autocomplete="off" />
         <button class="btn" id="btnCreate"></button>
@@ -1972,7 +1972,7 @@ function hostMutated(){
   else if(isHost){priv=privateFor(myId);broadcastState()}
   pubEffects(old);
   render();
-  if(isBots)scheduleBotStep();
+  if(isHost&&!isLocal)scheduleBotStep();
 }
 function broadcastState(){
   if(isLocal||!topic||!pub)return;
@@ -1980,12 +1980,14 @@ function broadcastState(){
 }
 function sendPrivate(pid){
   if(isLocal||!topic)return;
+  var dest=playerById(S.players,pid);
+  if(dest&&dest.bot)return;
   var p=privateFor(pid);
   if(p)relayPublish(topic,{t:"private",priv:p},pid,true);
 }
 function sendAllPrivate(){
   if(isLocal)return;
-  S.players.forEach(function(pl){if(pl.id!==myId)sendPrivate(pl.id)});
+  S.players.forEach(function(pl){if(pl.id!==myId&&!pl.bot)sendPrivate(pl.id)});
 }
 
 /* ---------- déroulement d'une manche (côté hôte) ---------- */
@@ -2019,7 +2021,7 @@ function startRound(){
 }
 function backToLobby(){
   S.phase="lobby";S.clues=[];S.votes={};S.seen=[];S.result=null;S.word=null;
-  S.players.forEach(function(p){if(p.id!==myId)p.ready=false});
+  S.players.forEach(function(p){p.ready=(p.id===myId||!!p.bot)});
   hostMutated();
 }
 function applySeen(pid){
@@ -2207,7 +2209,7 @@ function createSalon(name){
     var meP=playerById(S.players,myId);if(meP)meP.lastSeen=Date.now();
     var changed=false,now=Date.now();
     S.players.slice().forEach(function(p){
-      if(p.id===myId||p.gone)return;
+      if(p.id===myId||p.gone||p.bot)return;
       var silent=now-p.lastSeen;
       if(p.connected&&silent>13000){p.connected=false;changed=true}
       if(S.phase==="lobby"&&silent>45000){
@@ -2256,9 +2258,13 @@ function startLocal(names){
   startRound();
 }
 /* ================================================================
-   MODE BOT — jouer seul contre des Bots.
-   Même moteur de manche que les autres modes (l'hôte, c'est cet
-   appareil). Les Bots innocents connaissent le mot et piochent des
+   BOTS — jouer seul contre eux, ou compléter un salon en ligne
+   (un pote + des Bots, jusqu'à 8 joueurs). Dans les deux cas,
+   c'est l'appareil de l'hôte qui les pilote : les invités voient
+   leurs indices texte, leurs votes et leurs scores comme ceux
+   d'un joueur normal, sans jamais recevoir leur rôle secret.
+   Même moteur de manche que les autres modes. Les Bots innocents
+   connaissent le mot et piochent des
    indices crédibles dans la banque ci-dessous, sans jamais écrire
    le mot secret. Le Bot imposteur ne connaît que le thème : il
    bluffe avec un indice vague ou d'un autre mot, puis « apprend »
@@ -2598,6 +2604,32 @@ function startBots(name){
   setScreen("game");
   startRound();
 }
+function salonBots(){return S?S.players.filter(function(p){return p.bot}):[]}
+function setBotCount(n){
+  if(!isHost||isLocal||isBots||!S||S.phase!=="lobby")return;
+  var humans=S.players.filter(function(p){return !p.bot}).length;
+  n=Math.max(0,Math.min(8-humans,parseInt(n,10)||0));
+  var bots=salonBots();
+  if(n===bots.length)return;
+  if(n<bots.length){
+    /* on retire les derniers Bots ajoutés, les autres gardent leur score */
+    var toRemove=bots.slice(n).map(function(p){return p.id});
+    S.players=S.players.filter(function(p){return toRemove.indexOf(p.id)<0});
+  }else{
+    var freeNames=shuffle(BOT_NAMES.filter(function(name){
+      return !S.players.some(function(p){return norm(p.name)===norm(name)});
+    }));
+    while(salonBots().length<n&&freeNames.length){
+      var id="bot-"+randomId(6);
+      if(playerById(S.players,id))continue;
+      var bp=newPlayer(id,freeNames.shift(),S.players.length);
+      bp.bot=true;bp.ready=true;
+      S.players.push(bp);
+    }
+  }
+  SFX.pop();vibe(35);
+  hostMutated();
+}
 function botUsedTexts(){
   var used={};
   S.clues.forEach(function(c){if(c.text)used[norm(c.text)]=true});
@@ -2708,7 +2740,7 @@ function botGuessWord(){
 }
 function scheduleBotStep(){
   if(botTimer){clearTimeout(botTimer);botTimer=null}
-  if(!isBots||!S)return;
+  if(!S||!isHost||isLocal)return;
   var delay=null,act=null;
   if(S.phase==="reveal"){
     var unseen=S.players.filter(function(p){
@@ -2753,7 +2785,7 @@ function scheduleBotStep(){
   if(act){
     botTimer=setTimeout(function(){
       botTimer=null;
-      if(isBots&&S)act();
+      if(S&&isHost&&!isLocal)act();
     },delay);
   }
 }
@@ -2807,6 +2839,7 @@ function setSpeaking(pid){
 function hostHandle(msg,from){
   if(!S||!isHost||isLocal||!validId(from))return;
   var sender=playerById(S.players,from);
+  if(sender&&sender.bot)return;
   if(sender){sender.lastSeen=Date.now();
     if(!sender.connected&&!sender.gone){sender.connected=true;hostMutated()}}
   switch(msg.t){
@@ -2816,14 +2849,22 @@ function hostHandle(msg,from){
         broadcastState();sendPrivate(from);hostMutated();
       }else if(S.phase!=="lobby"){
         relayPublish(topic,{t:"reject",reason:"started"},from,true);
-      }else if(S.players.length>=8){
+      }else if(S.players.length>=8&&!salonBots().length){
         relayPublish(topic,{t:"reject",reason:"full"},from,true);
       }else{
+        var replacedBot=null;
+        if(S.players.length>=8){
+          var botsNow=salonBots();
+          replacedBot=botsNow[botsNow.length-1];
+          S.players=S.players.filter(function(p){return p.id!==replacedBot.id});
+        }
         var name=dedupeName(String(msg.name||"Joueur").slice(0,14)||"Joueur");
         S.players.push(newPlayer(from,name,S.players.length));
         SFX.join();vibe(50);
         hostMutated();
-        toast(name+" a rejoint le salon");
+        toast(replacedBot
+          ?name+" a rejoint le salon : "+replacedBot.name+" (Bot) lui a laissé sa place"
+          :name+" a rejoint le salon");
       }
       break;
     }
@@ -2854,7 +2895,7 @@ function hostHandle(msg,from){
         }
         /* l'hôte redistribue le message vocal aux autres joueurs */
         S.players.forEach(function(p){
-          if(p.id===myId||p.id===from||p.gone)return;
+          if(p.id===myId||p.id===from||p.gone||p.bot)return;
           Object.keys(chunks).forEach(function(idx){
             relayPublish(topic,chunks[idx],p.id,true);
           });
@@ -2977,7 +3018,7 @@ function sendVoiceClue(payload,buffer){
     var err=applyClue(myId,{vid:vid,dur:payload.dur});
     if(err){toast(err,4200);return}
     if(!isBots)S.players.forEach(function(p){
-      if(p.id===myId||p.gone)return;
+      if(p.id===myId||p.gone||p.bot)return;
       chunks.forEach(function(c){relayPublish(topic,c,p.id,true)});
     });
   }else{
@@ -3036,7 +3077,8 @@ function playersListHtml(){
   return '<div class="players">'+pub.players.map(function(p){
     var tags="";
     if(pub.hostId&&p.id===pub.hostId)tags+='<span class="tag host">Hôte</span>';
-    if(p.gone||!p.connected)tags+='<span class="tag off">Déconnecté</span>';
+    if(p.bot)tags+='<span class="tag bot">Bot</span>';
+    else if(p.gone||!p.connected)tags+='<span class="tag off">Déconnecté</span>';
     else if(p.ready)tags+='<span class="tag ready">Prêt</span>';
     else tags+='<span class="tag wait">Pas prêt</span>';
     var kick=(isHost&&!isLocal&&p.id!==myId)
@@ -3108,11 +3150,32 @@ function renderLobby(){
     +'<button class="btn white small" data-action="share-link">'+ICONS.share+"Partager l'invitation</button>"
     +"</div></div>";
 
+  var botCount=act.filter(function(p){return p.bot}).length;
+  var humanCount=act.length-botCount;
+  var maxBots=Math.max(0,8-humanCount);
   html+='<div class="card mt"><h3 class="sect-title">'+ICONS.users
     +"Joueurs ("+act.length+"/8) — "+readyCount+" prêt"+(readyCount>1?"s":"")+"</h3>"
     +playersListHtml()
-    +(act.length<3?'<div class="notice">Il faut au moins 3 joueurs pour commencer. Partage le code ou le lien à tes potes.</div>':"")
-    +"</div>";
+    +(act.length<3?'<div class="notice">Il faut au moins 3 joueurs pour commencer. '
+      +(isHost?"Partage le code à un pote et/ou ajoute des Bots ci-dessous."
+              :"L'hôte peut ajouter des Bots ci-dessous ou inviter un autre pote.")
+      +"</div>":"")
+    +'<h3 class="sect-title">'+ICONS.bot+"Bots pour compléter"
+    +(isHost?"":" (choisis par l'hôte)")+"</h3>"
+    +'<div class="chips">'
+    +Array.from({length:maxBots+1},function(_,n){
+        return '<button class="chip'+(botCount===n?" sel":"")+'" data-action="set-bots" data-v="'+n+'"'
+          +(isHost?"":" disabled")+">"+ICONS.bot+n+" Bot"+(n>1?"s":"")+"</button>";
+      }).join("")
+    +"</div>"
+    +'<p class="hint mt">'
+    +(botCount>0
+      ?humanCount+" humain"+(humanCount>1?"s":"")+" + "+botCount+" Bot"+(botCount>1?"s":"")
+        +" = "+act.length+" joueurs. Les Bots donnent leurs indices en texte, bluffent, votent et peuvent être l'imposteur."
+      :isHost
+        ?"Vous n'êtes pas assez nombreux ? Ajoute des Bots : ils donnent des indices, bluffent et votent comme de vrais joueurs, et l'imposteur peut être un Bot."
+        :"Si vous n'êtes pas assez nombreux, l'hôte peut compléter avec des Bots qui bluffent et votent comme de vrais joueurs.")
+    +"</p></div>";
 
   html+='<div class="card mt">';
   html+='<h3 class="sect-title">'+ICONS.mix+"Thème des mots"+(isHost?"":" (choisi par l'hôte)")+"</h3>"
@@ -3122,7 +3185,7 @@ function renderLobby(){
     +'<button class="mode-card'+(pub.mode==="texte"?" sel":"")+'" data-action="set-mode" data-v="texte"'+(isHost?"":" disabled")+">"
     +ICONS.text+"<h3>Mode texte</h3><p>Chacun écrit son indice. Simple, silencieux, parfait en classe ou dans le bus.</p></button>"
     +'<button class="mode-card'+(pub.mode==="vocal"?" sel":"")+'" data-action="set-mode" data-v="vocal"'+(isHost?"":" disabled")+">"
-    +ICONS.mic+"<h3>Mode vocal</h3><p>Appuie pour parler : ton indice vocal part en message court et tes potes l'entendent tout de suite.</p></button>"
+    +ICONS.mic+"<h3>Mode vocal</h3><p>Appuie pour parler : ton indice vocal part en message court et tes potes l'entendent tout de suite. Les Bots, eux, répondent toujours en texte.</p></button>"
     +"</div>";
   html+='<h3 class="sect-title">'+ICONS.clock+"Durée"+(isHost?"":" (choisie par l'hôte)")+"</h3>"
     +toursChipsHtml(pub.tours,"set-tours",!isHost);
@@ -3172,7 +3235,7 @@ function cluesHtml(){
     if(!p)return;
     var isNew=i===pub.clues.length-1&&pub.clues.length>lastClueCount;
     html+='<div class="clue'+(isNew?" new":"")+'">'+avaHtml(p)+"<div>"
-      +'<div class="who">'+esc(p.name)+"</div>";
+      +'<div class="who">'+esc(p.name)+(p.bot?' <span class="bot-tag">Bot</span>':"")+"</div>";
     if(c.skipped)html+='<div class="what" style="opacity:.6">a passé son tour</div></div>';
     else if(c.vid){
       var ready=voiceStore[c.vid]&&voiceStore[c.vid].ready;
@@ -3317,7 +3380,8 @@ function voteHtml(){
     +(total?Math.round(voted*100/total):0)+'%"></i></div>'
     +'<div class="vote-grid">'+targets.map(function(p){
         return '<button class="vote-card'+(ui.voteSel===p.id?" sel":"")
-          +'" data-action="vote-select" data-id="'+esc(p.id)+'">'+avaHtml(p)+esc(p.name)+"</button>";
+          +'" data-action="vote-select" data-id="'+esc(p.id)+'">'+avaHtml(p)+esc(p.name)
+          +(p.bot?'<span class="bot-tag">Bot</span>':"")+"</button>";
       }).join("")+"</div>"
     +'<button class="btn red" data-action="vote-confirm"'+(ui.voteSel?"":" disabled")+">"
     +ICONS.check+"Voter en secret</button></div>";
@@ -3426,6 +3490,8 @@ function renderGame(){
     +(isLocal?'<span class="pill">'+ICONS.users+"Même téléphone</span>"
              :isBots?'<span class="pill">'+ICONS.bot+"Mode Bot</span>"
              :'<span class="pill">'+ICONS.users+"Salon "+esc(salonCode)+"</span>")
+    +(!isLocal&&!isBots&&pub.players.some(function(p){return p.bot})
+      ?'<span class="pill">'+ICONS.bot+"+ "+pub.players.filter(function(p){return p.bot}).length+" Bots</span>":"")
     +"</div>";
   if(connLost)
     html+='<div class="notice err">Connexion perdue avec l\'hôte. On réessaie automatiquement, garde cette page ouverte.</div>';
@@ -3588,6 +3654,9 @@ document.addEventListener("click",function(ev){
         hostMutated();
       }
       break;
+    case "set-bots":
+      setBotCount(parseInt(el.getAttribute("data-v"),10)||0);
+      break;
     case "set-tours":
       if(isHost&&S&&S.phase==="lobby"){S.tours=Math.max(2,parseInt(el.getAttribute("data-v"),10)||2);SFX.click();vibe(25);hostMutated()}
       break;
@@ -3605,7 +3674,8 @@ document.addEventListener("click",function(ev){
     case "kick": {
       var pid=el.getAttribute("data-id");
       if(isHost&&S&&S.phase==="lobby"){
-        relayPublish(topic,{t:"kicked"},pid,true);
+        var kicked=playerById(S.players,pid);
+        if(kicked&&!kicked.bot)relayPublish(topic,{t:"kicked"},pid,true);
         S.players=S.players.filter(function(p){return p.id!==pid});
         SFX.error();hostMutated();
       }
