@@ -2202,8 +2202,12 @@ function createSalon(name){
      caught:false,topIds:[],result:null,used:{}};
   S.players[0].ready=true;
   relaySubscribe(topic,hostHandle);
-  hostMutated();
+  /* L'écran salon doit être actif AVANT hostMutated() : render()
+     ne dessine le salon que si curScreen vaut "lobby". Dans
+     l'autre ordre, le salon restait vide (écran blanc, contrôles
+     Bots inaccessibles) jusqu'à l'arrivée d'un autre joueur. */
   setScreen("lobby");
+  hostMutated();
   timers.heartbeat=setInterval(function(){
     if(!isHost||!S)return;
     var meP=playerById(S.players,myId);if(meP)meP.lastSeen=Date.now();
